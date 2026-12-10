@@ -45,11 +45,9 @@ jobs:
       - name: Save the copies
         run: |
           cd site
-          git config user.name "mirror-bot"
-          git config user.email "mirror-bot@users.noreply.github.com"
           if [ ! -d .git ] && [ ! -f .git ]; then git init -q -b files; fi
           git add -A
-          git commit -qm "Mirror $(date -u +%FT%TZ)" || echo "no changes"
+          git -c user.name="mirror-bot" -c user.email="mirror-bot@users.noreply.github.com" commit -qm "Mirror $(date -u +%FT%TZ)" || echo "no changes"
           git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/files
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
