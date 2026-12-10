@@ -40,7 +40,7 @@ jobs:
       - name: Copy the site's Framer files
         env:
           SITE: https://mattsdesign.com
-          MIRROR: ${{ vars.MIRROR_URL || 'https://assets.mattsdesign.com/v2' }}
+          MIRROR: ${{ vars.MIRROR_URL || 'https://assets.mattsdesign.com/v3' }}
         run: python scripts/mirror.py
       - name: Save the copies
         run: |

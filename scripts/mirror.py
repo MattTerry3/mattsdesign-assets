@@ -67,6 +67,19 @@ def fetch(u):
 
 PREFIX = urllib.parse.urlsplit(MIRROR).path.strip("/")  # e.g. "v2": a fresh folder dodges stale 404s cached by company proxies
 
+# Framer asks its file host for byte ranges of CMS data with ?range=a-b,c-d and expects only those
+# bytes back. GitHub Pages ignores the query and sends the whole file, so cut the ranges out in the
+# browser instead when the whole file comes back.
+RANGE_RE = re.compile(r"for\(let (\w+) of (\w+)\)\w+\.push\(`\$\{\1\.from\}-\$\{\1\.to-1\}`\)(?:(?!for\(let).){0,400}?let (\w+)=await \w+\.arrayBuffer\(\),(\w+)=new Uint8Array\(\3\);if\(\4\.length!==(\w+)\)(throw Error\(`Request failed: Unexpected response length`\))", re.S)
+
+def patch_ranges(text):
+    def fix(m):
+        _, ranges, _, arr, total, throw = m.groups()
+        repl = ("if(%s.length!==%s){if(%s.length<%s)%s;{let o_=new Uint8Array(%s),d_=0;for(let r_ of %s){o_.set(%s.subarray(r_.from,r_.to),d_);d_+=r_.to-r_.from}%s=o_}}"
+                % (arr, total, arr, total, throw, total, ranges, arr, arr))
+        return m.group(0)[: m.start(4 + 2) - m.start(0) - len("if(" + arr + ".length!==" + total + ")")] + repl
+    return RANGE_RE.sub(fix, text)
+
 def _fetch(u):
     path = urllib.parse.urlsplit(u).path
     if path.endswith("/") or path.count("/") < 2:
@@ -86,7 +99,7 @@ def _fetch(u):
         for rel, b, cms in NEWURL_RE.findall(text):
             j = urllib.parse.urljoin(b, rel)
             found.append(j.replace("/modules/", "/cms/") if cms else j)
-        data = text.replace(SRC, MIRROR).encode("utf-8")
+        data = patch_ranges(text.replace(SRC, MIRROR)).encode("utf-8")
     if os.path.isdir(dest):
         return found
     os.makedirs(os.path.dirname(dest), exist_ok=True)
