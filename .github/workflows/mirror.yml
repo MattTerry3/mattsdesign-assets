@@ -8,13 +8,13 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   mirror:
@@ -24,6 +24,16 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # Older copies are kept (in the "files" branch), so a visitor whose browser still has an
+      # older version of the site never asks for a file that has been removed.
+      - name: Get the files copied so far
+        run: |
+          if git ls-remote --exit-code --heads origin files >/dev/null; then
+            git fetch --depth 1 origin files
+            git worktree add site origin/files
+          else
+            mkdir -p site
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -32,6 +42,15 @@ jobs:
           SITE: https://mattsdesign.com
           MIRROR: ${{ vars.MIRROR_URL || 'https://assets.mattsdesign.com' }}
         run: python scripts/mirror.py
+      - name: Save the copies
+        run: |
+          cd site
+          git config user.name "mirror-bot"
+          git config user.email "mirror-bot@users.noreply.github.com"
+          if [ ! -d .git ] && [ ! -f .git ]; then git init -q -b files; fi
+          git add -A
+          git commit -qm "Mirror $(date -u +%FT%TZ)" || echo "no changes"
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/files
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
