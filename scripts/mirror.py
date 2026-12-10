@@ -65,11 +65,13 @@ def fetch(u):
         failed.append((u, repr(e)))
         return []
 
+PREFIX = urllib.parse.urlsplit(MIRROR).path.strip("/")  # e.g. "v2": a fresh folder dodges stale 404s cached by company proxies
+
 def _fetch(u):
     path = urllib.parse.urlsplit(u).path
     if path.endswith("/") or path.count("/") < 2:
         return []
-    dest = os.path.join(OUT, path.lstrip("/"))
+    dest = os.path.join(OUT, PREFIX, path.lstrip("/"))
     try:
         data = get(u)
     except Exception as e:
