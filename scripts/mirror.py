@@ -13,6 +13,9 @@ OUT = "site"
 UA = {"User-Agent": "Mozilla/5.0 (mattsdesign mirror)"}
 URL_RE = re.compile(r"https://framerusercontent\.com/[^\s\"'`()<>\\,]+")
 REL_RE = re.compile(r"[\"'`](\.{1,2}/[^\"'`\s]+?\.(?:mjs|js|css|json|wasm))[\"'`]")
+# new URL(`./file`, `https://framerusercontent.com/.../x.js`) (optionally .href.replace(`/modules/`,`/cms/`)),
+# which is how Framer points at its CMS data (.framercms) and other side files
+NEWURL_RE = re.compile(r"new URL\(\s*[`\"'](\.{1,2}/[^`\"']+)[`\"']\s*,\s*[`\"'](https://framerusercontent\.com/[^`\"']+)[`\"']\s*\)(\.href\.replace\(\s*[`\"']/modules/[`\"']\s*,\s*[`\"']/cms/[`\"']\s*\))?")
 TEXT_EXT = (".mjs", ".js", ".css", ".json", ".svg", ".txt", ".map")
 
 def get(url):
@@ -78,6 +81,9 @@ def _fetch(u):
         found += URL_RE.findall(text)
         base = u.rsplit("/", 1)[0] + "/"
         found += [urllib.parse.urljoin(base, r) for r in REL_RE.findall(text)]
+        for rel, b, cms in NEWURL_RE.findall(text):
+            j = urllib.parse.urljoin(b, rel)
+            found.append(j.replace("/modules/", "/cms/") if cms else j)
         data = text.replace(SRC, MIRROR).encode("utf-8")
     if os.path.isdir(dest):
         return found
