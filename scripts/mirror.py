@@ -1,0 +1,93 @@
+"""Copy every Framer file that mattsdesign.com uses into ./site, so GitHub Pages can serve
+them from our own address when a network blocks framerusercontent.com.
+
+Text files (scripts, styles, JSON) get framerusercontent.com rewritten to the mirror's
+address, so everything they load next also comes from the mirror."""
+import os, re, sys, urllib.request, urllib.parse, xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
+
+SITE = os.environ.get("SITE", "https://mattsdesign.com")
+MIRROR = os.environ.get("MIRROR", "https://assets.mattsdesign.com").rstrip("/")
+SRC = "https://framerusercontent.com"
+OUT = "site"
+UA = {"User-Agent": "Mozilla/5.0 (mattsdesign mirror)"}
+URL_RE = re.compile(r"https://framerusercontent\.com/[^\s\"'`()<>\\,]+")
+REL_RE = re.compile(r"[\"'`](\.{1,2}/[^\"'`\s]+?\.(?:mjs|js|css|json|wasm))[\"'`]")
+TEXT_EXT = (".mjs", ".js", ".css", ".json", ".svg", ".txt", ".map")
+
+def get(url):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read()
+
+def pages():
+    urls = {SITE + "/"}
+    try:
+        root = ET.fromstring(get(SITE + "/sitemap.xml"))
+        for loc in root.iter():
+            if loc.tag.endswith("loc") and loc.text:
+                urls.add(loc.text.strip())
+    except Exception as e:
+        print("no sitemap:", e)
+    return sorted(urls)
+
+def clean(u):
+    u = u.rstrip(".;:")
+    p = urllib.parse.urlsplit(u)
+    return urllib.parse.urlunsplit((p.scheme, p.netloc, p.path, "", ""))
+
+seen, queue = set(), []
+
+def add(u):
+    u = clean(u)
+    if u.startswith(SRC + "/") and u not in seen:
+        seen.add(u)
+        queue.append(u)
+
+for page in pages():
+    try:
+        html = get(page).decode("utf-8", "replace")
+    except Exception as e:
+        print("page failed", page, e)
+        continue
+    for m in URL_RE.findall(html.replace("&amp;", "&")):
+        add(m)
+
+failed = []
+
+def fetch(u):
+    path = urllib.parse.urlsplit(u).path
+    dest = os.path.join(OUT, path.lstrip("/"))
+    try:
+        data = get(u)
+    except Exception as e:
+        failed.append((u, str(e)))
+        return []
+    found = []
+    if path.endswith(TEXT_EXT):
+        text = data.decode("utf-8", "replace")
+        found += URL_RE.findall(text)
+        base = u.rsplit("/", 1)[0] + "/"
+        found += [urllib.parse.urljoin(base, r) for r in REL_RE.findall(text)]
+        data = text.replace(SRC, MIRROR).encode("utf-8")
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    with open(dest, "wb") as f:
+        f.write(data)
+    return found
+
+with ThreadPoolExecutor(16) as pool:
+    while queue:
+        batch, queue[:] = list(queue), []
+        for found in pool.map(fetch, batch):
+            for u in found:
+                add(u)
+
+os.makedirs(OUT, exist_ok=True)
+open(os.path.join(OUT, ".nojekyll"), "w").close()
+host = urllib.parse.urlsplit(MIRROR).netloc
+if not host.endswith("github.io"):
+    open(os.path.join(OUT, "CNAME"), "w").write(host + "\n")
+open(os.path.join(OUT, "index.html"), "w").write("<!doctype html><title>mattsdesign.com files</title><p>Backup copies of the files used by <a href=\"https://mattsdesign.com\">mattsdesign.com</a>.</p>")
+print(f"mirrored {len(seen) - len(failed)} files, {len(failed)} failed")
+for u, e in failed[:30]:
+    print("  failed:", u, e)
