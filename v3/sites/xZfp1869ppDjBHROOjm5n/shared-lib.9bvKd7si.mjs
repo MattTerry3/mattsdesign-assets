@@ -1,0 +1,2 @@
+import{t as e}from"./rolldown-runtime.Bi-D_2cA.mjs";function t(e,t){return{description:`Matt Terry is a UX/UI and product designer based in Essex, UK, designing clear, accessible journeys for complex financial products. Also a game developer.`,robots:`max-image-preview:large`,title:`Matt Terry · UX/UI designer`}}function n(){return(n=e((()=>{})))()}export{t as n,n as t};
+//# sourceMappingURL=shared-lib.9bvKd7si.mjs.map
