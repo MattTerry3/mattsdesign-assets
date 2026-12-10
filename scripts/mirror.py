@@ -56,7 +56,16 @@ for page in pages():
 failed = []
 
 def fetch(u):
+    try:
+        return _fetch(u)
+    except Exception as e:  # one bad file must never stop the whole mirror
+        failed.append((u, repr(e)))
+        return []
+
+def _fetch(u):
     path = urllib.parse.urlsplit(u).path
+    if path.endswith("/") or path.count("/") < 2:
+        return []
     dest = os.path.join(OUT, path.lstrip("/"))
     try:
         data = get(u)
@@ -70,6 +79,8 @@ def fetch(u):
         base = u.rsplit("/", 1)[0] + "/"
         found += [urllib.parse.urljoin(base, r) for r in REL_RE.findall(text)]
         data = text.replace(SRC, MIRROR).encode("utf-8")
+    if os.path.isdir(dest):
+        return found
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     with open(dest, "wb") as f:
         f.write(data)
