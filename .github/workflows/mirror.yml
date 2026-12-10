@@ -3,7 +3,7 @@ name: Mirror Framer files
 on:
   workflow_dispatch: {}
   schedule:
-    - cron: "17 * * * *" # every hour
+    - cron: "*/10 * * * *" # every 10 minutes, so publishes from Framer are picked up quickly
   push:
     branches: [main]
 
