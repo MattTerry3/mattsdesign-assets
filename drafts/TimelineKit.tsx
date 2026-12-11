@@ -43,8 +43,9 @@ const CSS = [
     T(N("TL Strip title"), "writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap"),
     T(N("TL Image"), "display:none"),
     T(N("TL Tags"), "display:none"),
+    T(STRIP + " " + N("TL Desc"), "display:none"),
     // eyebrow takes a hint of the project colour at rest
-    T(ROW + " " + N("TL Eyebrow"), "--framer-text-color:color-mix(in srgb,var(--c,#FBF3E8) 22%,#FBF3E8)!important"),
+    T(ROW + " " + N("TL Eyebrow") + "," + ROW + " " + N("TL Eyebrow") + " *", "--framer-text-color:color-mix(in srgb,var(--c,#FBF3E8) 22%,#FBF3E8)!important"),
     T(TXT(ROW + " " + N("TL Text")) + "," + TXT(STRIP + " " + N("TL Label")), "transition:color .3s ease"),
     // hover / keyboard focus = solid square of the project colour, text in its ink colour
     "@media (hover:hover){" +
