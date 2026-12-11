@@ -42,19 +42,18 @@ export default function Backdrop(props) {
         const uR = gl.getUniformLocation(pr, "R")
         const uT = gl.getUniformLocation(pr, "T")
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        const t0 = performance.now()
-        // Performance: draw at a third of screen resolution (it's soft noise, CSS scales it up),
-        // cap at ~20fps, and stop drawing entirely while the page is scrolling so the
-        // GPU is free for scrolling. Resumes 250ms after scrolling stops.
+        // Performance: draw at a third of screen resolution (it's soft noise, CSS scales it up)
+        // at a steady ~15fps. It keeps drawing while scrolling (pausing made it visibly freeze
+        // and jump whenever the page or header moved). The clock only advances by small steps,
+        // so a dropped frame never makes the field leap forward.
         const SCALE = 0.34
-        const STEP = 1000 / 20
+        const STEP = 1000 / 15
         let raf = 0
         let last = 0
+        let clock = 20
         let visible = true
-        let scrolling = false
-        let scrollTimer = 0
         const draw = (now: number) => {
-            const w = Math.max(2, Math.round(window.innerWidth * SCALE))
+            const w = Math.max(2, Math.round(document.documentElement.clientWidth * SCALE))
             const h = Math.max(2, Math.round(window.innerHeight * SCALE))
             if (canvas.width !== w || canvas.height !== h) {
                 canvas.width = w
@@ -62,34 +61,29 @@ export default function Backdrop(props) {
                 gl.viewport(0, 0, w, h)
             }
             gl.uniform2f(uR, w, h)
-            gl.uniform1f(uT, (now - t0) / 1000 + 20)
+            gl.uniform1f(uT, clock)
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
             canvas.style.opacity = "1"
         }
         const frame = (now: number) => {
             raf = 0
-            if (!visible || scrolling) return
+            if (!visible) return
             if (now - last >= STEP) {
+                clock += Math.min(0.1, last ? (now - last) / 1000 : 0)
                 last = now
                 draw(now)
             }
             if (!reduce) raf = requestAnimationFrame(frame)
         }
         const start = () => {
-            if (!raf && visible && !scrolling) raf = requestAnimationFrame(frame)
+            if (!raf && visible) {
+                last = 0
+                raf = requestAnimationFrame(frame)
+            }
         }
         const stop = () => {
             cancelAnimationFrame(raf)
             raf = 0
-        }
-        const onScroll = () => {
-            scrolling = true
-            stop()
-            clearTimeout(scrollTimer)
-            scrollTimer = window.setTimeout(() => {
-                scrolling = false
-                if (!reduce) start()
-            }, 250)
         }
         const onVis = () => {
             visible = document.visibilityState === "visible"
@@ -100,19 +94,12 @@ export default function Backdrop(props) {
             if (reduce) draw(performance.now())
         }
         document.addEventListener("visibilitychange", onVis)
-        window.addEventListener("scroll", onScroll, { passive: true })
-        window.addEventListener("wheel", onScroll, { passive: true })
-        window.addEventListener("touchmove", onScroll, { passive: true })
         window.addEventListener("resize", onResize)
         draw(performance.now())
         start()
         return () => {
             stop()
-            clearTimeout(scrollTimer)
             document.removeEventListener("visibilitychange", onVis)
-            window.removeEventListener("scroll", onScroll)
-            window.removeEventListener("wheel", onScroll)
-            window.removeEventListener("touchmove", onScroll)
             window.removeEventListener("resize", onResize)
         }
     }, [])
