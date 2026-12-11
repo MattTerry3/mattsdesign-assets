@@ -39,31 +39,31 @@ const CSS = [
     ":root{--mtl-ease:cubic-bezier(.16,1,.3,1)}",
     T(ITEM, "transition:opacity .45s var(--mtl-ease)"),
     T(ROW + "," + STRIP, "-webkit-tap-highlight-color:transparent"),
-    T(N("TL Fill"), "opacity:0;transition:opacity .3s ease;pointer-events:none"),
+    T(N("TL Fill"), "opacity:0!important;transition:opacity .3s ease;pointer-events:none"),
     T(N("TL Strip title"), "writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap"),
-    T(N("TL Image"), "display:none"),
-    T(N("TL Tags"), "display:none"),
-    T(STRIP + " " + N("TL Desc"), "display:none"),
+    T(N("TL Image"), "display:none!important"),
+    T(N("TL Tags"), "display:none!important"),
+    T(STRIP + " " + N("TL Desc"), "display:none!important"),
     // eyebrow takes a hint of the project colour at rest
     T(ROW + " " + N("TL Eyebrow") + "," + ROW + " " + N("TL Eyebrow") + " *", "--framer-text-color:color-mix(in srgb,var(--c,#FBF3E8) 22%,#FBF3E8)!important"),
     T(TXT(ROW + " " + N("TL Text")) + "," + TXT(STRIP + " " + N("TL Label")), "transition:color .3s ease"),
     // hover / keyboard focus = solid square of the project colour, text in its ink colour
     "@media (hover:hover){" +
-        T(ROW + ":hover " + N("TL Fill") + "," + STRIP + ":hover " + N("TL Fill"), "opacity:1") +
+        T(ROW + ":hover " + N("TL Fill") + "," + STRIP + ":hover " + N("TL Fill"), "opacity:1!important") +
         T(TXT(ROW + ":hover " + N("TL Text")) + "," + TXT(STRIP + ":hover " + N("TL Label")) + "," + ROW + ":hover " + N("TL Text") + " *," + STRIP + ":hover " + N("TL Label") + " *", "--framer-text-color:var(--ink,#FBF3E8)!important;color:var(--ink,#FBF3E8)!important") +
-        T("body:has(" + ROW + ":hover," + STRIP + ":hover) :is(" + ROW + "," + STRIP + "):not(:hover)", "opacity:.5") +
+        T("body:has(" + ROW + ":hover," + STRIP + ":hover) :is(" + ROW + "," + STRIP + "):not(:hover)", "opacity:.5!important") +
         "}",
-    T(ROW + ":focus-visible " + N("TL Fill") + "," + STRIP + ":focus-visible " + N("TL Fill"), "opacity:1"),
+    T(ROW + ":focus-visible " + N("TL Fill") + "," + STRIP + ":focus-visible " + N("TL Fill"), "opacity:1!important"),
     T(ROW + ":focus-visible " + N("TL Text") + " *," + STRIP + ":focus-visible " + N("TL Label") + " *", "--framer-text-color:var(--ink,#FBF3E8)!important;color:var(--ink,#FBF3E8)!important"),
     T(ROW + ":focus-visible," + STRIP + ":focus-visible," + ".mtl-fold:focus-visible,.mtl-m button:focus-visible,.mtl-m a:focus-visible", "outline:3px solid #5BC0DE!important;outline-offset:3px"),
     // fold
-    T(N("TL Hidden"), "display:none"),
-    T(".mtl-shut " + N("TL Hidden"), "display:block"),
+    T(N("TL Hidden"), "display:none!important"),
+    T(".mtl-shut " + N("TL Hidden"), "display:flex!important"),
     T(".mtl-shut " + N("TL Details") + ",.mtl-shut " + N("TL Work list") + ",.mtl-shut " + N("TL Soon"), "height:0!important;min-height:0!important;opacity:0;overflow:hidden!important;padding-top:0!important;padding-bottom:0!important;margin:0!important;border:0!important"),
     // reveals (only once JS runs, so the no-script page shows everything)
-    T(".mtl-anim :is(" + ROW + "," + STRIP + "," + N("TL Experience") + "," + N("TL Soon") + ")", "opacity:0;filter:blur(8px);transform:translateY(34px);transition:opacity .8s ease,filter .9s ease,transform 1.1s var(--mtl-ease)"),
-    T(".mtl-anim :is(" + ROW + "," + STRIP + "," + N("TL Experience") + "," + N("TL Soon") + ").in", "opacity:1;filter:none;transform:none"),
-    "@media (hover:hover){body.mtl-anim:has(" + ROW + ":hover," + STRIP + ":hover) :is(" + ROW + "," + STRIP + ").in:not(:hover){opacity:.5}}",
+    T(".mtl-anim :is(" + ROW + "," + STRIP + "," + N("TL Experience") + "," + N("TL Soon") + "):not(.in)", "opacity:0!important;filter:blur(8px);transform:translateY(34px);transition:opacity .8s ease,filter .9s ease,transform 1.1s var(--mtl-ease)"),
+    T(".mtl-anim :is(" + ROW + "," + STRIP + "," + N("TL Experience") + "," + N("TL Soon") + ").in", "filter:none;transform:none;transition:opacity .8s ease,filter .9s ease,transform 1.1s var(--mtl-ease)"),
+    
     // pinned preview + pill
     ".mtl-peek{position:fixed;left:0;top:0;z-index:9990;width:360px;pointer-events:none;opacity:0;transition:opacity .22s ease;color:#FBF3E8;font-family:'Mona Sans',sans-serif;will-change:transform,opacity}",
     ".mtl-peek *,.mtl-m *{box-sizing:border-box}",
