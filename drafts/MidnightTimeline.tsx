@@ -194,19 +194,22 @@ const CSS = [
     ".mtl-strip small{margin-top:0}",
     ".mtl-soon,.mtl-sum{background:none;border-radius:0;border-top:1px solid rgba(251,243,232,.16);border-bottom:1px solid rgba(251,243,232,.16);padding:22px 24px;opacity:.7}",
     /* hover preview that follows the cursor: project image (or its colour) + subtext */
-    ".mtl-peek{--ease:cubic-bezier(.16,1,.3,1);position:fixed;left:0;top:0;z-index:9990;width:320px;pointer-events:none;opacity:0;transition:opacity .22s ease;color:#FBF3E8;font-family:'Mona Sans',sans-serif;will-change:transform,opacity}",
+    ".mtl-peek{--ease:cubic-bezier(.16,1,.3,1);position:fixed;left:0;top:0;z-index:9990;width:360px;pointer-events:none;opacity:0;transition:opacity .22s ease;color:#FBF3E8;font-family:'Mona Sans',sans-serif;will-change:transform,opacity}",
     ".mtl-peek *{box-sizing:border-box}",
     ".mtl-peek.on{opacity:1}",
-    ".mtl-peek .pk-in{transform:scale(.9) rotate(-3deg);transform-origin:0 0;transition:transform .5s var(--ease);box-shadow:0 34px 70px -24px rgba(0,0,0,.75)}",
+    ".mtl-peek .pk-in{transform:scale(.96) translateY(10px);transition:transform .5s var(--ease);box-shadow:0 34px 70px -24px rgba(0,0,0,.75)}",
     ".mtl-peek.on .pk-in{transform:none}",
     ".mtl-peek .pk-img{aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden;color:var(--ink)}",
     ".mtl-peek .pk-img .mtl-img{border-radius:0}",
     ".mtl-peek .pk-img .dev{width:64%}",
-    ".mtl-peek .pk-img .mtl-anton{font-size:40px;padding:20px;text-align:center}",
-    ".mtl-peek .pk-txt{background:#0B132B;padding:14px 16px 16px;border:1px solid rgba(251,243,232,.16);border-top:0}",
-    ".mtl-peek .pk-tags{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:.7;margin-bottom:6px;line-height:1.5}",
-    ".mtl-peek p{margin:0;font-size:14px;line-height:1.45}",
-    "@media (hover:none),(pointer:coarse){.mtl-peek{display:none}}",
+    ".mtl-peek .pk-img .mtl-anton{font-size:56px;padding:24px;text-align:center}",
+    ".mtl-peek .pk-txt{background:#0B132B;padding:16px 20px 18px;border:1px solid rgba(251,243,232,.16);border-top:0}",
+    ".mtl-peek .pk-tags{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;line-height:1.5}",
+    ".mtl-peek p{margin:0;font-size:14px;line-height:1.45;opacity:.75}",
+    ".mtl-tag{position:fixed;left:0;top:0;z-index:9991;pointer-events:none;will-change:transform}",
+    ".mtl-tag span{display:block;font-family:'Mona Sans',sans-serif;font-size:13px;font-weight:650;color:#0B132B;background:#5BC0DE;padding:8px 14px;border-radius:999px;box-shadow:0 10px 26px -8px rgba(91,192,222,.55),inset 0 1px 0 rgba(255,255,255,.5);opacity:0;transform:scale(.6);transform-origin:0 0;transition:opacity .2s ease,transform .35s cubic-bezier(.16,1,.3,1)}",
+    ".mtl-tag.on span{opacity:1;transform:none}",
+    "@media (hover:none),(pointer:coarse){.mtl-peek,.mtl-tag{display:none}}",
     /* device art */
     ".mtl-lap .mtl-scr{background:#0f1730;border-radius:9px 9px 0 0;padding:6px;box-shadow:0 0 0 1.5px #2a3355;aspect-ratio:16/10}",
     ".mtl-ui{background:#F5F6FA;border-radius:4px;height:100%;padding:8px;color:#0B132B;display:flex;gap:7px;font-size:8px}",
@@ -275,7 +278,7 @@ const CSS = [
     "@media (prefers-reduced-motion: reduce){.mtl *,.mtl-m,.mtl-m *,.mtl-scrim{transition:none!important;animation:none!important}}",
 ].join("\n")
 
-function Row(p: { w: Item; onOpen: (id: string) => void; phone: boolean; peek: (id: string | null, el?: HTMLElement) => void }) {
+function Row(p: { w: Item; onOpen: (id: string) => void; phone: boolean; peek: (id: string | null, el?: HTMLElement, focus?: boolean) => void }) {
     const w = p.w
     const Tag: any = p.phone ? "div" : "a"
     return (
@@ -284,9 +287,9 @@ function Row(p: { w: Item; onOpen: (id: string) => void; phone: boolean; peek: (
             data-rv=""
             {...(p.phone ? { role: "button", tabIndex: 0, "aria-haspopup": "dialog", onClick: () => p.onOpen(w.id), onKeyDown: (e: any) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); p.onOpen(w.id) } } } : { href: w.href })}
             style={{ ["--c" as any]: w.c, ["--ink" as any]: w.ink }}
-            onMouseEnter={() => p.peek(w.id)}
+            onMouseEnter={(e: any) => p.peek(w.id, e.currentTarget)}
             onMouseLeave={() => p.peek(null)}
-            onFocus={(e: any) => p.peek(w.id, e.currentTarget)}
+            onFocus={(e: any) => p.peek(w.id, e.currentTarget, true)}
             onBlur={() => p.peek(null)}
         >
             <div className="txt">
@@ -313,7 +316,10 @@ export default function MidnightTimeline(props) {
     const [fine, setFine] = useState(false)
     const [pk, setPk] = useState<{ id: string; on: boolean }>({ id: "", on: false })
     const pkRef = useRef<HTMLDivElement>(null)
-    const pos = useRef({ x: 0, y: 0, tx: 0, ty: 0, raf: 0, snap: true })
+    const tagRef = useRef<HTMLDivElement>(null)
+    const hov = useRef<HTMLElement | null>(null)
+    const [wide, setWide] = useState(false)
+    const pos = useRef({ x: 0, y: 0, tx: 0, ty: 0, w: 360, raf: 0, snap: true, cx: -200, cy: -200, lx: -200, ly: -200, on: false })
     useEffect(() => {
         if (isCanvas || typeof window === "undefined" || !window.matchMedia) return
         const mq = window.matchMedia("(hover: hover) and (pointer: fine)")
@@ -322,48 +328,97 @@ export default function MidnightTimeline(props) {
         mq.addEventListener ? mq.addEventListener("change", set) : mq.addListener(set)
         return () => (mq.removeEventListener ? mq.removeEventListener("change", set) : mq.removeListener(set))
     }, [])
-    function place() {
+    useEffect(() => {
+        if (isCanvas || typeof window === "undefined") return
+        const set = () => setWide(window.innerWidth >= 1100)
+        set()
+        window.addEventListener("resize", set)
+        return () => window.removeEventListener("resize", set)
+    }, [])
+    // Pascal-style: the preview sits pinned over the left column, level with the hovered row,
+    // and glides between rows. A small "View case" label follows the cursor.
+    function frame() {
         const p = pos.current
+        let moving = false
         const el = pkRef.current
-        if (!el) return
-        if (p.snap) { p.x = p.tx; p.y = p.ty; p.snap = false }
-        else { p.x += (p.tx - p.x) * 0.2; p.y += (p.ty - p.y) * 0.2 }
-        el.style.transform = "translate3d(" + p.x.toFixed(1) + "px," + p.y.toFixed(1) + "px,0)"
-        p.raf = Math.abs(p.tx - p.x) > 0.4 || Math.abs(p.ty - p.y) > 0.4 ? requestAnimationFrame(place) : 0
+        if (el) {
+            if (p.snap) { p.x = p.tx; p.y = p.ty; p.snap = false }
+            else { p.x += (p.tx - p.x) * 0.16; p.y += (p.ty - p.y) * 0.16 }
+            el.style.transform = "translate3d(" + p.x.toFixed(1) + "px," + p.y.toFixed(1) + "px,0)"
+            if (Math.abs(p.tx - p.x) > 0.4 || Math.abs(p.ty - p.y) > 0.4) moving = true
+        }
+        const t = tagRef.current
+        if (t) {
+            p.lx += (p.cx - p.lx) * 0.35
+            p.ly += (p.cy - p.ly) * 0.35
+            t.style.transform = "translate3d(" + (p.lx + 16).toFixed(1) + "px," + (p.ly + 18).toFixed(1) + "px,0)"
+            if (Math.abs(p.cx - p.lx) > 0.3 || Math.abs(p.cy - p.ly) > 0.3) moving = true
+        }
+        p.raf = moving ? requestAnimationFrame(frame) : 0
     }
-    function aim(cx: number, cy: number) {
+    function kick() {
+        if (!pos.current.raf) pos.current.raf = requestAnimationFrame(frame)
+    }
+    function target() {
         const p = pos.current
+        const row = hov.current
+        const root = ref.current
         const el = pkRef.current
-        const w = el ? el.offsetWidth : 320
-        const h = el ? el.offsetHeight : 300
-        let tx = cx + 28
-        let ty = cy + 20
-        if (tx + w > window.innerWidth - 16) tx = cx - w - 28
-        if (ty + h > window.innerHeight - 16) ty = Math.max(16, window.innerHeight - h - 16)
-        p.tx = tx
+        if (!row || !root || !el) return
+        const yr = row.closest(".mtl-year") as HTMLElement | null
+        const rail = root.querySelector(".mtl-rail") as HTMLElement | null
+        if (!yr || !rail) return
+        const left = yr.getBoundingClientRect().left + 72 + 4
+        const right = rail.getBoundingClientRect().left - 18
+        const w = Math.max(300, right - left)
+        if (Math.abs(w - p.w) > 1) { p.w = w; el.style.width = w + "px" }
+        const h = el.offsetHeight || w * 0.8
+        const r = row.getBoundingClientRect()
+        const vt = Math.max(r.top, 96)
+        const vb = Math.min(r.bottom, window.innerHeight)
+        let ty = (vt + vb) / 2 - h / 2
+        ty = Math.min(Math.max(ty, 100), window.innerHeight - h - 16)
+        p.tx = left
         p.ty = ty
-        if (!p.raf) p.raf = requestAnimationFrame(place)
+        kick()
     }
     useEffect(() => {
         if (!fine || phone) return
-        const mv = (e: PointerEvent) => aim(e.clientX, e.clientY)
+        const mv = (e: PointerEvent) => {
+            pos.current.cx = e.clientX
+            pos.current.cy = e.clientY
+            kick()
+        }
+        const sc = () => { if (pos.current.on) target() }
         window.addEventListener("pointermove", mv, { passive: true })
+        window.addEventListener("scroll", sc, { passive: true })
+        window.addEventListener("resize", sc)
         return () => {
             window.removeEventListener("pointermove", mv)
+            window.removeEventListener("scroll", sc)
+            window.removeEventListener("resize", sc)
             cancelAnimationFrame(pos.current.raf)
             pos.current.raf = 0
         }
-    }, [fine, phone])
-    function peek(id: string | null, el?: HTMLElement) {
+    }, [fine, phone, wide])
+    function peek(id: string | null, el?: HTMLElement, focus?: boolean) {
         if (!fine || phone) return
-        if (id) {
-            if (!pk.on) pos.current.snap = true
-            if (el) {
+        const p = pos.current
+        if (id && el) {
+            if (!p.on) p.snap = true
+            p.on = true
+            hov.current = el
+            if (focus) {
                 const r = el.getBoundingClientRect()
-                aim(r.left + r.width * 0.55, r.top + 8)
+                p.cx = p.lx = r.left + r.width * 0.5
+                p.cy = p.ly = r.top + r.height * 0.5
             }
             setPk({ id, on: true })
-        } else setPk((s) => ({ id: s.id, on: false }))
+            requestAnimationFrame(target)
+        } else {
+            p.on = false
+            setPk((s) => ({ id: s.id, on: false }))
+        }
     }
 
     useEffect(() => {
@@ -486,7 +541,9 @@ export default function MidnightTimeline(props) {
     const peekEl =
         fine && !phone && !isCanvas && typeof document !== "undefined"
             ? createPortal(
-                  <div ref={pkRef} className={"mtl-peek" + (pk.on && pi ? " on" : "")} aria-hidden="true">
+                  <>
+                  <div ref={tagRef} className={"mtl-tag" + (pk.on && pi ? " on" : "")} aria-hidden="true"><span>View case</span></div>
+                  {wide ? <div ref={pkRef} className={"mtl-peek" + (pk.on && pi ? " on" : "")} aria-hidden="true">
                       {pi ? (
                           <div className="pk-in">
                               <div className="pk-img" style={{ background: pi.c, ["--ink" as any]: pi.ink }}>
@@ -498,7 +555,8 @@ export default function MidnightTimeline(props) {
                               </div>
                           </div>
                       ) : null}
-                  </div>,
+                  </div> : null}
+                  </>,
                   document.body
               )
             : null
@@ -513,9 +571,9 @@ export default function MidnightTimeline(props) {
                     {...(phone ? { role: "button", tabIndex: 0, "aria-haspopup": "dialog", onClick: () => openM(o.id), onKeyDown: (e: any) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openM(o.id) } } } : { href: o.href })}
                     aria-label={o.t + ", " + o.y}
                     style={{ ["--c" as any]: o.c, ["--ink" as any]: o.ink, gridColumn: perYear ? OWN.indexOf(o) + 1 : undefined }}
-                    onMouseEnter={() => peek(o.id)}
+                    onMouseEnter={(e: any) => peek(o.id, e.currentTarget)}
                     onMouseLeave={() => peek(null)}
-                    onFocus={(e: any) => peek(o.id, e.currentTarget)}
+                    onFocus={(e: any) => peek(o.id, e.currentTarget, true)}
                     onBlur={() => peek(null)}
                 >
                     <span className="lab">
