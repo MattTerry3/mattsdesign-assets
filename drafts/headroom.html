@@ -1,0 +1,47 @@
+<script data-mt-headroom>
+(function(){try{
+  if (window.__mtHead) return; window.__mtHead = 1;
+  // Header hides as you scroll down and comes back as you scroll up, moving 1:1 with the page.
+  // When scrolling stops it settles: more than half showing = slides fully in, otherwise slides away.
+  var el = null, H = 100, off = 0, last = window.scrollY, t = 0, settled = true;
+  var EASE = "transform .45s cubic-bezier(.22,1,.36,1)";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function find(){
+    if (el && el.isConnected && el.getClientRects().length) return el;
+    el = null;
+    var c = document.querySelectorAll(".mt-glass-pill,.mtbar");
+    for (var i=0;i<c.length;i++){
+      if (!c[i].getClientRects().length) continue;
+      var n = c[i];
+      while (n && n !== document.body && getComputedStyle(n).position !== "fixed") n = n.parentElement;
+      if (n && n !== document.body){ el = n; break; }
+    }
+    if (el){ var r = el.getBoundingClientRect(); H = Math.max(60, Math.round(r.bottom) + 12) }
+    return el;
+  }
+  function menuOpen(){ return !!document.querySelector(".mtmm.is-open") || document.documentElement.style.overflow === "hidden" }
+  function apply(anim){
+    if (!el) return;
+    el.style.transition = anim && !reduce ? EASE : "none";
+    el.style.transform = off > 0 ? "translate3d(0," + (-off) + "px,0)" : "";
+    el.style.willChange = "transform";
+  }
+  function settle(){
+    if (!find()) return;
+    if (menuOpen() || window.scrollY <= 0 || el.contains(document.activeElement)) off = 0;
+    else off = off > H / 2 ? H : 0;
+    apply(true);
+  }
+  function onScroll(){
+    var y = window.scrollY, dy = y - last; last = y;
+    if (!find()) return;
+    if (menuOpen() || y <= 0) off = 0;
+    else off = Math.min(H, Math.max(0, off + dy));
+    apply(false);
+    clearTimeout(t); t = setTimeout(settle, 140);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  document.addEventListener("focusin", function(e){ if (find() && el.contains(e.target) && off){ off = 0; apply(true) } });
+  window.addEventListener("resize", function(){ el = null; find(); });
+}catch(e){}})();
+</script>
