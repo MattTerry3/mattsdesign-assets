@@ -1,0 +1,451 @@
+import { useEffect, useRef, useState } from "react"
+import { createPortal } from "react-dom"
+import { addPropertyControls, ControlType, RenderTarget } from "framer"
+
+// Midnight glass timeline (draft). Years down the left, a glass experience card per
+// year with a chevron that folds its work away, work rows filled with each
+// project's colour, personal projects as tall coloured strips. Sections blur in as
+// they scroll into view. On phones a tap opens a project sheet with Previous/Next.
+
+const IC = {
+    sword: "M216,32H152a8,8,0,0,0-6.34,3.12l-64,83.21L72,108.69a16,16,0,0,0-22.64,0l-12.69,12.7a16,16,0,0,0,0,22.63l20,20-28,28a16,16,0,0,0,0,22.630l12.69,12.68a16,16,0,0,0,22.62,0l28-28,20,20a16,16,0,0,0,22.64,0l12.69-12.7a16,16,0,0,0,0-22.63l-9.64-9.64,83.21-64A8,8,0,0,0,224,104V40A8,8,0,0,0,216,32ZM52.69,216,40,203.32l28-28L80.68,188Zm70.61-8L48,132.71,60.7,120,136,195.31ZM208,100.06l-81.74,62.88L115.320,152l50.34-50.34a8,8,0,0,0-11.32-11.31L104,140.68,93.07,129.74,155.94,48H208Z",
+    music: "M212.92,17.69a8,8,0,0,0-6.86-1.45l-128,32A8,8,0,0,0,72,56V166.08A36,36,0,1,0,88,196V110.25l112-28v51.83A36,36,0,1,0,216,164V24A8,8,0,0,0,212.92,17.69ZM52,216a20,20,0,1,1,20-20A20,20,0,0,1,52,216ZM88,93.75V62.25l112-28v31.5ZM180,184a20,20,0,1,1,20-20A20,20,0,0,1,180,184Z",
+    flag: "M227.32,48.75A8,8,0,0,0,218.76,50c-28,24.22-51.72,12.48-79.21-1.13C111.07,34.76,78.78,18.79,42.76,50A8,8,0,0,0,40,56V224a8,8,0,0,0,16,0V179.77c26.79-21.160,49.87-9.75,76.45,3.41,28.49,14.09,60.77,30.06,96.79-1.13a8,8,0,0,0,2.76-6V56A8,8,0,0,0,227.32,48.75ZM216,71.6v40.65c-14,11.06-27,13.22-40,10.88V79.34A60.050,60.050,0,0,0,216,71.6Zm-56,3.76v43c-6.66-2.67-13.43-6-20.45-9.48-8.82-4.37-18-8.91-27.55-12.18v-43c6.66,2.66,13.43,6,20.45,9.48C141.27,67.55,150.46,72.09,160,75.36ZM96,48.91V92.69a60.06,60.06,0,0,0-40,7.75V59.78C70,48.72,83,46.57,96,48.91ZM86.58,152A60.06,60.06,0,0,0,56,160.43V119.78c14-11.06,27-13.22,40-10.88v43.8A65.61,65.61,0,0,0,86.58,152ZM112,156.67v-43c6.66,2.66,13.43,6,20.45,9.48,8.82,4.37,18,8.9,27.55,12.17v43c-6.66-2.67-13.43-6-20.45-9.48C130.73,164.47,121.54,159.94,112,156.67Zm64,26.45v-43.8a65.61,65.61,0,0,0,9.42.72A60.11,60.11,0,0,0,216,131.57v40.68C202,183.31,189,185.46,176,183.12Z",
+    down: "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+    x: "M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z",
+    left: "M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z",
+    right: "M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z",
+}
+function Icon(p: { d: string; size?: number }) {
+    const s = p.size || 20
+    return (
+        <svg width={s} height={s} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false">
+            <path d={p.d} />
+        </svg>
+    )
+}
+
+type Item = { id: string; n: string; cat: string; t: string; d: string; c: string; ink: string; dev: string; href: string; tags: string; icon?: string; y?: string }
+
+const WORK: Item[] = [
+    { id: "pay", n: "02", cat: "Corporate UX", t: "Payments redesign", d: "I combined complaint data and A/B testing with user research to find where payments went wrong.", c: "#C8640C", ink: "#FFFFFF", dev: "pay", href: "/work/online-payments-redesign", tags: "2026 / Corporate UX / Research / A/B testing" },
+    { id: "int", n: "05", cat: "Onboarding", t: "Internal platform design", d: "An onboarding platform for front and back office teams.", c: "#1F4FA0", ink: "#FFFFFF", dev: "onb", href: "/work/internal-platform-design", tags: "2026 / Onboarding / Service design" },
+    { id: "art", n: "06", cat: "Article", t: "The future of prototyping?", d: "How does AI change the way designers prototype and test ideas?", c: "#C9B8F5", ink: "#0B132B", dev: "art", href: "/work/the-future-of-prototyping", tags: "2026 / Article / AI / Prototyping" },
+    { id: "mob", n: "01", cat: "Corporate UX", t: "Mobile payment approvals", d: "Business clients found approving payments on the web slow and confusing.", c: "#5BC0DE", ink: "#0B132B", dev: "mob", href: "/work/payment-approvals-app", tags: "2025 / Corporate UX / Mobile / Usability testing" },
+]
+const OWN: Item[] = [
+    { id: "mf", n: "", cat: "Personal", t: "Mythical fighter", d: "A mythical fighter game I designed and built on Roblox.", c: "#2E8B57", ink: "#FFFFFF", dev: "", icon: "sword", y: "2026", href: "/work/mythical-fighter", tags: "2026 / Game design / Roblox" },
+    { id: "pp", n: "", cat: "Personal", t: "Personal project", d: "An app for musicians to connect with their fans.", c: "#7C3AED", ink: "#FFFFFF", dev: "", icon: "music", y: "2025", href: "/work/research-first-delivery", tags: "2025 / Product design / Music" },
+    { id: "rk", n: "", cat: "Personal", t: "RK racing", d: "An immersive go-kart racing experience on Roblox.", c: "#1F6B3A", ink: "#FFFFFF", dev: "", icon: "flag", y: "2024", href: "/work/rk-racing", tags: "2024 / Game design / Roblox" },
+]
+const YEARS = [
+    { y: "2026", role: "UX/ Product designer", kind: "Employed", work: ["pay", "int", "art"] },
+    { y: "2025", role: "UX/ Product designer", kind: "Employed", work: ["mob"] },
+    { y: "2024", role: "Assistant UX", kind: "Employed/ freelance", work: [] as string[] },
+]
+const ALL = WORK.concat(OWN)
+
+function Bars(p: { w?: string }) {
+    return <i className="mtl-bar" style={{ width: p.w || "100%" }} />
+}
+function Device(p: { k: string; big?: boolean }) {
+    const k = p.k
+    if (k === "pay" || k === "onb") {
+        return (
+            <div className="mtl-lap">
+                <div className="mtl-scr">
+                    <div className="mtl-ui">
+                        <div className="mtl-side"><i /><i /><i /><i /></div>
+                        <div style={{ flex: 1 }}>
+                            <b>{k === "pay" ? "Make a payment" : "Onboarding"}</b>
+                            {k === "onb" ? (
+                                <div className="mtl-steps"><span /><em /><span /><em className="o" /><span className="o" /></div>
+                            ) : null}
+                            <Bars /><Bars w="70%" /><Bars w="85%" />
+                            {k === "pay" ? <div style={{ textAlign: "right", marginTop: 6 }}><span className="mtl-btn">Pay</span></div> : null}
+                        </div>
+                    </div>
+                </div>
+                <div className="mtl-base" />
+            </div>
+        )
+    }
+    if (k === "art") {
+        return (
+            <div className="mtl-art">
+                <div className="mtl-win"><span className="dots">&#9679;&#9679;&#9679;</span>&#9654;</div>
+                <span className="arr">&#8594;</span>
+                <div className="mtl-win"><span className="dots">&#9679;&#9679;&#9679;</span>&#9993;</div>
+            </div>
+        )
+    }
+    if (k === "mob") {
+        return (
+            <div className="mtl-phones">
+                <div className="mtl-ph" style={{ transform: "rotate(-6deg)" }}><div className="mtl-ui v"><b>Approve payment?</b><Bars /><Bars w="60%" /><span className="mtl-btn">Approve</span></div></div>
+                <div className="mtl-ph" style={{ transform: "rotate(5deg)" }}><div className="mtl-ui v"><b>Payment approved</b><Bars /><Bars w="60%" /><span className="mtl-btn g">Done</span></div></div>
+            </div>
+        )
+    }
+    return null
+}
+
+const CSS = [
+    ".mtl{--ease:cubic-bezier(.16,1,.3,1);width:100%;color:#FBF3E8;font-family:'Mona Sans',sans-serif;position:relative;overflow-x:clip}",
+    ".mtl *{box-sizing:border-box}",
+    ".mtl a{color:inherit;text-decoration:none}",
+    ".mtl-anton{font-family:'Anton','Anton Placeholder',sans-serif;text-transform:uppercase;line-height:.95;letter-spacing:.005em;font-weight:400}",
+    ".mtl-eb{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;opacity:.85}",
+    ".mtl-grid{display:grid;grid-template-columns:72px minmax(240px,.8fr) minmax(0,1.6fr) minmax(250px,.72fr);column-gap:16px}",
+    ".mtl-head{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;opacity:.65;padding:0 4px 14px}",
+    ".mtl-body{grid-column:1/4;display:flex;flex-direction:column;gap:18px}",
+    ".mtl-year{display:grid;grid-template-columns:72px minmax(240px,.8fr) minmax(0,1.6fr);column-gap:16px;position:relative;padding-top:26px}",
+    ".mtl-year:before{content:'';position:absolute;left:58px;right:-2000px;top:0;height:1px;background:rgba(251,243,232,.2);z-index:0}",
+    ".mtl-year:after{content:'';position:absolute;left:-60px;width:52px;top:0;height:1px;background:rgba(251,243,232,.2)}",
+    ".mtl-y{position:absolute;left:0;top:-9px;font-size:13px;font-weight:600;letter-spacing:.1em;font-variant-numeric:tabular-nums;opacity:.75;line-height:18px}",
+    ".mtl-rail{position:relative}",
+    ".mtl-rail:before{content:'';position:absolute;left:6px;top:6px;bottom:6px;width:1px;background:rgba(251,243,232,.22)}",
+    ".mtl-mk{position:absolute;left:0;margin-top:58px;width:13px;height:13px;color:rgba(251,243,232,.6);background:transparent}",
+    ".mtl-mk svg{display:block}",
+    /* glass */
+    ".mtl-glass{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.025));-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 24px 60px -26px rgba(0,0,0,.65)}",
+    ".mtl-rim:after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.8),rgba(255,255,255,.16) 30%,rgba(255,255,255,.04) 58%,rgba(255,255,255,.4));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}",
+    ".mtl-fill{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 42%),color-mix(in srgb,var(--c) 94%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -24px 40px -24px rgba(0,0,0,.28),0 22px 50px -24px color-mix(in srgb,var(--c) 70%,#000);color:var(--ink)}",
+    ".mtl-sheen{position:absolute;top:-40%;bottom:-40%;left:-30%;width:24%;transform:translateX(-120%) rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);pointer-events:none}",
+    /* experience card */
+    ".mtl-exp{border-radius:26px;padding:24px 26px;min-height:120px;align-self:stretch;display:flex;flex-direction:column;gap:6px}",
+    ".mtl-exp b{font-size:21px;font-weight:650;line-height:1.2;padding-right:44px}",
+    ".mtl-exp span{font-size:15px;opacity:.7}",
+    ".mtl-chev{position:absolute;top:16px;right:16px;width:38px;height:38px;border-radius:50%;border:0;color:#FBF3E8;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);transition:transform .6s var(--ease),background .3s}",
+    ".mtl-chev:hover{background:rgba(255,255,255,.16)}",
+    ".mtl-chev:focus-visible,.mtl-row:focus-visible,.mtl-strip:focus-visible,.mtl-m button:focus-visible,.mtl-m a:focus-visible{outline:3px solid #5BC0DE;outline-offset:3px}",
+    ".mtl-shut .mtl-chev{transform:rotate(-90deg)}",
+    /* collapsible work */
+    ".mtl-fold{display:grid;grid-template-rows:1fr;transition:grid-template-rows .7s var(--ease),opacity .5s}",
+    ".mtl-fold>div{overflow:hidden;min-height:0;display:flex;flex-direction:column;gap:12px;padding:0 0 26px 26px;margin-bottom:-26px}",
+    ".mtl-shut .mtl-fold{grid-template-rows:0fr;opacity:.0}",
+    ".mtl-sum{margin-left:26px;display:none;border-radius:20px;padding:16px 22px;font-size:14px;opacity:.75}",
+    ".mtl-shut .mtl-sum{display:block}",
+    /* rows */
+    ".mtl-row{display:block;border-radius:24px;padding:20px 24px;height:140px;transition:height .7s var(--ease),filter .4s,transform .6s var(--ease)}",
+    ".mtl-row .txt{position:relative;z-index:2;max-width:56%}",
+    ".mtl-row .mtl-anton{font-size:34px;margin:8px 0 6px}",
+    ".mtl-row p{margin:0;font-size:13px;line-height:1.4;opacity:.9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
+    ".mtl-row .dev{position:absolute;right:22px;top:20px;width:38%;max-width:230px;transform-origin:right top;transition:transform .8s var(--ease)}",
+    ".mtl-row .go{position:absolute;left:24px;bottom:20px;font-size:13px;font-weight:650;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .6s var(--ease)}",
+    "@media (hover:hover){.mtl-row:hover,.mtl-row:focus-visible{height:236px}.mtl-row:hover .dev,.mtl-row:focus-visible .dev{transform:scale(1.35) translateY(4px) rotate(-2deg)}.mtl-row:hover .mtl-anton{font-size:44px}.mtl-row:hover p{-webkit-line-clamp:4}.mtl-row:hover .go,.mtl-row:focus-visible .go{opacity:1;transform:none}.mtl-row:hover .mtl-sheen,.mtl-strip:hover .mtl-sheen{animation:mtlsw 1s var(--ease)}.mtl-dim .mtl-row:not(:hover),.mtl-dim .mtl-strip:not(:hover){filter:saturate(.8) brightness(.78)}}",
+    ".mtl-row .mtl-anton{transition:font-size .6s var(--ease)}",
+    "@keyframes mtlsw{to{transform:translateX(620%) rotate(18deg)}}",
+    ".mtl-soon{border-radius:20px;padding:18px 24px;font-size:14px;opacity:.8}",
+    /* strips */
+    ".mtl-own{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-self:stretch;min-height:520px}",
+    ".mtl-strip{border-radius:22px;padding:18px 14px;display:flex;flex-direction:column;justify-content:flex-end;transition:transform .6s var(--ease),filter .4s}",
+    ".mtl-strip .ic{position:absolute;top:24px;left:0;right:0;display:grid;place-items:center;opacity:.95}",
+    ".mtl-strip .mtl-anton{font-size:24px;position:relative;z-index:2}",
+    ".mtl-strip small{font-size:12px;font-weight:600;letter-spacing:.1em;opacity:.8;margin-top:8px}",
+    "@media (hover:hover){.mtl-strip:hover{transform:translateY(-6px)}}",
+    /* device art */
+    ".mtl-lap .mtl-scr{background:#0f1730;border-radius:9px 9px 0 0;padding:6px;box-shadow:0 0 0 1.5px #2a3355;aspect-ratio:16/10}",
+    ".mtl-ui{background:#F5F6FA;border-radius:4px;height:100%;padding:8px;color:#0B132B;display:flex;gap:7px;font-size:8px}",
+    ".mtl-ui b{font-size:9px;font-weight:700;display:block;margin-bottom:3px}",
+    ".mtl-ui.v{flex-direction:column;gap:2px;border-radius:12px;padding:10px 7px}",
+    ".mtl-lap .mtl-base{height:8px;margin:0 -9%;background:linear-gradient(#cfd3de,#8d93a6);border-radius:0 0 10px 10px}",
+    ".mtl-side{width:22%;background:#1C2541;border-radius:3px;padding:5px}",
+    ".mtl-side i{display:block;height:4px;border-radius:2px;background:#5BC0DE;opacity:.6;margin:4px 0}",
+    ".mtl-bar{display:block;height:5px;border-radius:3px;background:#d8dcea;margin:4px 0}",
+    ".mtl-btn{display:inline-block;border-radius:5px;background:#1C2541;color:#fff;font-size:7px;font-weight:600;padding:4px 8px;margin-top:auto;align-self:center}",
+    ".mtl-btn.g{background:#2E8B57}",
+    ".mtl-steps{display:flex;align-items:center;gap:3px;margin:4px 0}",
+    ".mtl-steps span{width:8px;height:8px;border-radius:50%;background:#1F4FA0}.mtl-steps em{flex:1;height:2px;background:#1F4FA0}.mtl-steps .o{background:#d8dcea}",
+    ".mtl-art{display:flex;align-items:center;gap:8px;color:#0B132B}",
+    ".mtl-win{flex:1;aspect-ratio:4/3;border:2px solid #0B132B;border-radius:8px;background:#F5F6FA;display:grid;place-items:center;font-size:20px;position:relative}",
+    ".mtl-win .dots{position:absolute;top:3px;left:6px;font-size:5px;letter-spacing:2px}",
+    ".mtl-art .arr{font-size:18px;font-weight:700}",
+    ".mtl-phones{display:flex;gap:10px;justify-content:flex-end;align-items:flex-end}",
+    ".mtl-ph{width:42%;aspect-ratio:9/17;background:#0f1730;border-radius:16px;padding:4px;box-shadow:0 0 0 1.5px #2a3355,0 14px 30px -10px rgba(0,0,0,.5)}",
+    /* reveal (Pascal-style: fade, rise and un-blur, staggered) */
+    ".mtl-anim [data-rv]{opacity:0;filter:blur(12px);transform:translateY(26px);transition:opacity .9s ease,filter 1s ease,transform 1.2s var(--ease),height .7s var(--ease)}",
+    ".mtl-anim [data-rv].in{opacity:1;filter:none;transform:none}",
+    /* phone */
+    ".mtl.ph .mtl-grid,.mtl.ph .mtl-year{display:block}",
+    ".mtl.ph .mtl-heads{display:none}",
+    ".mtl.ph .mtl-year{padding-top:14px;margin-bottom:22px}",
+    ".mtl.ph .mtl-year:before{right:0}",
+    ".mtl.ph .mtl-y{position:static;margin-bottom:10px}",
+    ".mtl.ph .mtl-year:before{left:56px}",
+    ".mtl.ph .mtl-year{padding-top:0;margin-top:8px}",
+    ".mtl.ph .mtl-y{transform:translateY(-9px);margin-bottom:2px;display:inline-block}",
+    ".mtl.ph .mtl-exp{min-height:0;margin-bottom:12px}",
+    ".mtl.ph .mtl-row{height:172px;padding:18px 18px}",
+    ".mtl.ph .mtl-row .txt{max-width:62%}",
+    ".mtl.ph .mtl-row .mtl-anton{font-size:28px}",
+    ".mtl.ph .mtl-row p{-webkit-line-clamp:3;font-size:12.5px}",
+    ".mtl.ph .mtl-row .dev{width:36%;right:14px;top:auto;bottom:18px;transform-origin:right bottom}",
+    ".mtl.ph .mtl-own{min-height:230px;margin-top:10px}",
+    ".mtl.ph .mtl-strip .mtl-anton{font-size:19px}",
+    ".mtl.ph .mtl-strip .ic svg{width:44px;height:44px}",
+    ".mtl-ownhead{display:none}",
+    ".mtl.ph .mtl-ownhead{display:block;padding:8px 4px 4px}",
+    /* modal */
+    ".mtl-scrim{position:fixed;inset:0;z-index:9998;background:rgba(11,19,43,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transition:opacity .45s}",
+    ".mtl-scrim.open{opacity:1}",
+    ".mtl-m{position:fixed;left:14px;right:14px;top:50%;z-index:9999;color:#FBF3E8;font-family:'Mona Sans',sans-serif;opacity:0;transform:translateY(calc(-50% + 40px)) scale(.94);transition:opacity .45s,transform .65s cubic-bezier(.16,1,.3,1);max-width:520px;margin:0 auto}",
+    ".mtl-m.open{opacity:1;transform:translateY(-50%)}",
+    ".mtl-m *{box-sizing:border-box}",
+    ".mtl-m .img{height:min(32vh,250px);border-radius:26px 26px 0 0;display:grid;place-items:center;overflow:hidden}",
+    ".mtl-m .img .dev{width:62%}",
+    ".mtl-m .img svg{width:110px;height:110px}",
+    ".mtl-m .panel{border-radius:0 0 26px 26px;padding:20px 20px 22px;background:linear-gradient(180deg,rgba(28,37,65,.82),rgba(11,19,43,.9))}",
+    ".mtl-m .meta{font-size:12px;line-height:1.6;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.75;padding-right:48px}",
+    ".mtl-m .close{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;color:#FBF3E8;display:grid;place-items:center;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);cursor:pointer}",
+    ".mtl-m .mtl-anton{font-size:38px;margin:10px 0 8px}",
+    ".mtl-m p{margin:0;font-size:15px;line-height:1.45;opacity:.9}",
+    ".mtl-m .view{display:block;margin-top:18px;text-align:center;background:#5BC0DE;color:#0B132B;font-weight:700;font-size:15px;padding:16px;border-radius:999px;text-decoration:none;box-shadow:0 10px 30px -8px rgba(91,192,222,.6),inset 0 1px 0 rgba(255,255,255,.6)}",
+    ".mtl-m .nav2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}",
+    ".mtl-m .nav2 button{border-radius:999px;padding:15px 18px;font:inherit;font-size:14px;font-weight:600;color:#FBF3E8;display:flex;align-items:center;gap:8px;border:0;cursor:pointer}",
+    ".mtl-m .nav2 button:last-child{justify-content:flex-end}",
+    ".mtl-m .swap{transition:opacity .25s,transform .45s cubic-bezier(.16,1,.3,1)}",
+    ".mtl-m .swap.out{opacity:0;transform:translateX(-24px)}",
+    "@media (prefers-reduced-motion: reduce){.mtl *,.mtl-m,.mtl-m *,.mtl-scrim{transition:none!important;animation:none!important}}",
+].join("\n")
+
+function Row(p: { w: Item; onOpen: (id: string) => void; phone: boolean }) {
+    const w = p.w
+    return (
+        <a
+            className="mtl-row mtl-fill mtl-rim"
+            data-rv=""
+            href={w.href}
+            style={{ ["--c" as any]: w.c, ["--ink" as any]: w.ink }}
+            onClick={(e) => {
+                if (p.phone) {
+                    e.preventDefault()
+                    p.onOpen(w.id)
+                }
+            }}
+        >
+            <span className="mtl-sheen" />
+            <div className="txt">
+                <div className="mtl-eb">{w.n} &#8212; {w.cat}</div>
+                <div className="mtl-anton">{w.t}</div>
+                <p>{w.d}</p>
+            </div>
+            <div className="dev" aria-hidden="true"><Device k={w.dev} /></div>
+            <span className="go">View case study</span>
+        </a>
+    )
+}
+
+export default function MidnightTimeline(props) {
+    const ref = useRef<HTMLDivElement>(null)
+    const [phone, setPhone] = useState(false)
+    const [shut, setShut] = useState<Record<string, boolean>>({})
+    const [dim, setDim] = useState(false)
+    const [open, setOpen] = useState(-1)
+    const [shown, setShown] = useState(false)
+    const [swap, setSwap] = useState(false)
+    const closeRef = useRef<HTMLButtonElement>(null)
+    const lastFocus = useRef<HTMLElement | null>(null)
+    const isCanvas = RenderTarget.current() === RenderTarget.canvas
+
+    useEffect(() => {
+        const el = ref.current
+        if (!el) return
+        const ro = new ResizeObserver(() => setPhone(el.clientWidth < 760))
+        ro.observe(el)
+        setPhone(el.clientWidth < 760)
+        return () => ro.disconnect()
+    }, [])
+
+    useEffect(() => {
+        const el = ref.current
+        if (!el || isCanvas) return
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+        if (!("IntersectionObserver" in window)) return
+        el.classList.add("mtl-anim")
+        let queue: Element[] = []
+        let timer: any = 0
+        const flush = () => {
+            queue.forEach((n, i) => setTimeout(() => n.classList.add("in"), i * 85))
+            queue = []
+            timer = 0
+        }
+        const io = new IntersectionObserver(
+            (es) => {
+                es.forEach((e) => {
+                    if (e.isIntersecting) {
+                        queue.push(e.target)
+                        io.unobserve(e.target)
+                    }
+                })
+                if (queue.length && !timer) timer = setTimeout(flush, 30)
+            },
+            { rootMargin: "0px 0px -8% 0px", threshold: 0.12 }
+        )
+        el.querySelectorAll("[data-rv]").forEach((n) => io.observe(n))
+        const safety = setTimeout(() => el.querySelectorAll("[data-rv]").forEach((n) => n.classList.add("in")), 9000)
+        return () => {
+            io.disconnect()
+            clearTimeout(safety)
+        }
+    }, [phone])
+
+    // modal
+    useEffect(() => {
+        if (open < 0) return
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") closeM()
+            if (e.key === "ArrowRight") step(1)
+            if (e.key === "ArrowLeft") step(-1)
+        }
+        window.addEventListener("keydown", onKey)
+        const prev = document.documentElement.style.overflow
+        document.documentElement.style.overflow = "hidden"
+        return () => {
+            window.removeEventListener("keydown", onKey)
+            document.documentElement.style.overflow = prev
+        }
+    }, [open])
+
+    function openM(id: string) {
+        lastFocus.current = document.activeElement as HTMLElement
+        setOpen(ALL.findIndex((x) => x.id === id))
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            setShown(true)
+            closeRef.current && closeRef.current.focus()
+        }))
+    }
+    function closeM() {
+        setShown(false)
+        setTimeout(() => {
+            setOpen(-1)
+            lastFocus.current && lastFocus.current.focus()
+        }, 420)
+    }
+    function step(d: number) {
+        setSwap(true)
+        setTimeout(() => {
+            setOpen((i) => (i + d + ALL.length) % ALL.length)
+            setSwap(false)
+        }, 240)
+    }
+
+    const cur = open >= 0 ? ALL[open] : null
+    const modal =
+        cur && typeof document !== "undefined"
+            ? createPortal(
+                  <>
+                      <div className={"mtl-scrim" + (shown ? " open" : "")} onClick={closeM} />
+                      <div className={"mtl-m" + (shown ? " open" : "")} role="dialog" aria-modal="true" aria-label={cur.t}>
+                          <style>{CSS}</style>
+                          <div className={"swap" + (swap ? " out" : "")}>
+                              <div className="img mtl-fill" style={{ ["--c" as any]: cur.c, ["--ink" as any]: cur.ink }}>
+                                  {cur.dev ? <div className="dev"><Device k={cur.dev} big /></div> : <Icon d={(IC as any)[cur.icon || "sword"]} size={110} />}
+                              </div>
+                              <div className="panel mtl-glass mtl-rim">
+                                  <div className="meta">{cur.tags}</div>
+                                  <button ref={closeRef} className="close" aria-label="Close" onClick={closeM}><Icon d={IC.x} /></button>
+                                  <div className="mtl-anton">{cur.t}</div>
+                                  <p>{cur.d}</p>
+                                  <a className="view" href={cur.href}>View case</a>
+                              </div>
+                          </div>
+                          <div className="nav2">
+                              <button className="mtl-glass mtl-rim" onClick={() => step(-1)}><Icon d={IC.left} size={18} />Previous</button>
+                              <button className="mtl-glass mtl-rim" onClick={() => step(1)}>Next<Icon d={IC.right} size={18} /></button>
+                          </div>
+                      </div>
+                  </>,
+                  document.body
+              )
+            : null
+
+    const byId = (id: string) => WORK.find((w) => w.id === id) as Item
+    const strips = (
+        <div className="mtl-own" onMouseEnter={() => setDim(true)} onMouseLeave={() => setDim(false)}>
+            {OWN.map((o) => (
+                <a
+                    key={o.id}
+                    className="mtl-strip mtl-fill mtl-rim"
+                    data-rv=""
+                    href={o.href}
+                    aria-label={o.t + ", " + o.y}
+                    style={{ ["--c" as any]: o.c, ["--ink" as any]: o.ink }}
+                    onClick={(e) => {
+                        if (phone) {
+                            e.preventDefault()
+                            openM(o.id)
+                        }
+                    }}
+                >
+                    <span className="mtl-sheen" />
+                    <span className="ic"><Icon d={(IC as any)[o.icon || "sword"]} size={64} /></span>
+                    <span className="mtl-anton">{o.t}</span>
+                    <small>{o.y}</small>
+                </a>
+            ))}
+        </div>
+    )
+
+    return (
+        <div ref={ref} className={"mtl" + (phone ? " ph" : "") + (dim ? " mtl-dim" : "")} style={props.style}>
+            <style>{CSS}</style>
+            <div className="mtl-grid mtl-heads">
+                <div />
+                <div className="mtl-head">Experience</div>
+                <div className="mtl-head">Selected work</div>
+                <div className="mtl-head">Personal projects</div>
+            </div>
+            <div className="mtl-grid">
+                <div className="mtl-body">
+                    {YEARS.map((yr) => {
+                        const isShut = !!shut[yr.y]
+                        const n = yr.work.length
+                        return (
+                            <div key={yr.y} className={"mtl-year" + (isShut ? " mtl-shut" : "")}>
+                                <div className="mtl-y">{yr.y}</div>
+                                <div className="mtl-exp mtl-glass mtl-rim" data-rv="">
+                                    <b>{yr.role}</b>
+                                    <span>{yr.kind}</span>
+                                    <button
+                                        className="mtl-chev"
+                                        aria-expanded={!isShut}
+                                        aria-label={(isShut ? "Show " : "Hide ") + yr.y + " work"}
+                                        onClick={() => setShut((s) => Object.assign({}, s, { [yr.y]: !s[yr.y] }))}
+                                    >
+                                        <Icon d={IC.down} size={18} />
+                                    </button>
+                                </div>
+                                <div className="mtl-rail" onMouseEnter={() => setDim(true)} onMouseLeave={() => setDim(false)}>
+                                    <div className="mtl-fold">
+                                        <div>
+                                            {n ? yr.work.map((id) => (
+                                                <div key={id} style={{ position: "relative" }}>
+                                                    <span className="mtl-mk" aria-hidden="true" style={{ left: -26 }}><Icon d={IC.right} size={13} /></span>
+                                                    <Row w={byId(id)} phone={phone} onOpen={openM} />
+                                                </div>
+                                            )) : (
+                                                <div className="mtl-soon mtl-glass mtl-rim" data-rv="">Case studies from this time are on the way.</div>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <div className="mtl-sum mtl-glass mtl-rim">{n ? n + (n > 1 ? " projects" : " project") + " hidden" : "Nothing here yet"}</div>
+                                </div>
+                            </div>
+                        )
+                    })}
+                </div>
+                {phone ? null : <div style={{ paddingTop: 16, display: "flex" }}>{strips}</div>}
+            </div>
+            {phone ? (
+                <>
+                    <div className="mtl-head mtl-ownhead">Personal projects</div>
+                    {strips}
+                </>
+            ) : null}
+            {modal}
+        </div>
+    )
+}
+
+addPropertyControls(MidnightTimeline, {})
