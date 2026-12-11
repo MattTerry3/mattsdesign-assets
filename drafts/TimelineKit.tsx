@@ -45,7 +45,7 @@ const CSS = [
     T(N("TL Tags"), "display:none!important"),
     T(STRIP + " " + N("TL Desc"), "display:none!important"),
     // eyebrow takes a hint of the project colour at rest
-    T(ROW + " " + N("TL Eyebrow") + "," + ROW + " " + N("TL Eyebrow") + " *", "--framer-text-color:color-mix(in srgb,var(--c,#FBF3E8) 22%,#FBF3E8)!important"),
+    T(ROW + " " + N("TL Eyebrow") + "," + ROW + " " + N("TL Eyebrow") + " *", "--framer-text-color:color-mix(in srgb,var(--c,#FBF3E8) 22%,#FBF3E8)!important;color:color-mix(in srgb,var(--c,#FBF3E8) 22%,#FBF3E8)!important"),
     T(TXT(ROW + " " + N("TL Text")) + "," + TXT(STRIP + " " + N("TL Label")), "transition:color .3s ease"),
     // hover / keyboard focus = solid square of the project colour, text in its ink colour
     "@media (hover:hover){" +
