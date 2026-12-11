@@ -39,9 +39,11 @@ const OWN: Item[] = [
     { id: "rk", n: "", cat: "Personal", t: "RK racing", d: "An immersive go-kart racing experience on Roblox.", c: "#1F6B3A", ink: "#FFFFFF", dev: "", icon: "flag", y: "2024", href: "/work/rk-racing", tags: "2024 / Game design / Roblox" },
 ]
 const YEARS = [
-    { y: "2026", role: "UX/ Product designer", kind: "Employed", work: ["pay", "int", "art"] },
-    { y: "2025", role: "UX/ Product designer", kind: "Employed", work: ["mob"] },
-    { y: "2024", role: "Assistant UX", kind: "Employed/ freelance", work: [] as string[] },
+    { y: "2026", role: "UX/ Product designer", kind: "Employed", text: "I lead end to end UX across mobile and web for complex payment, approval, transfer and account journeys.", chips: ["Research", "Journey design", "Design systems"], work: ["pay", "int", "art"] },
+    { y: "2025", role: "UX/ Product designer", kind: "Employed", text: "I helped set up the first in-house corporate design team and ran the division's first client interviews.", chips: ["Client interviews", "Usability testing"], work: ["mob"] },
+    { y: "2024", role: "Assistant UX", kind: "Employed/ freelance", text: "I designed credit card onboarding journeys in an agile squad, from discovery to high fidelity prototypes, and planned usability and A/B tests.", chips: ["A/B testing", "WCAG 2.2", "Agile"], work: [] as string[] },
+    { y: "Earlier", role: "Customer facing", kind: "Bank branches", text: "Three and a half years as the voice of the customer. It's where I learned what really goes wrong for people, and it still shapes how I design.", chips: [] as string[], work: [] as string[], soon: "Where it started." },
+    { y: "Study", role: "BA (Hons) Music Business and Production, 2:1", kind: "University of Kent, Scholar", text: "Music Business at Belmont University, Nashville, USA. Dean's List, 3.87 GPA.", chips: ["Accessibility Champion (DAC)", "Lean Six Sigma Yellow Belt", "NN/g: AI and the Human Mind"], work: [] as string[], soon: "Qualifications alongside work." },
 ]
 const ALL = WORK.concat(OWN)
 
@@ -102,7 +104,7 @@ const CSS = [
     ".mtl-year{display:grid;grid-template-columns:72px minmax(240px,.8fr) minmax(0,1.6fr);column-gap:16px;position:relative;padding-top:26px}",
     ".mtl-year:before{content:'';position:absolute;left:58px;right:-2000px;top:0;height:1px;background:rgba(251,243,232,.2);z-index:0}",
     ".mtl-year:after{content:'';position:absolute;left:-60px;width:52px;top:0;height:1px;background:rgba(251,243,232,.2)}",
-    ".mtl-y{position:absolute;left:0;top:-9px;font-size:13px;font-weight:600;letter-spacing:.1em;font-variant-numeric:tabular-nums;opacity:.75;line-height:18px}",
+    ".mtl-y{position:absolute;left:0;top:-9px;max-width:56px;font-size:12px;font-weight:600;letter-spacing:.1em;font-variant-numeric:tabular-nums;opacity:.75;line-height:18px}",
     ".mtl-rail{position:relative;grid-column:3}",
     ".mtl-year>.mtl-exp{grid-column:2}",
     ".mtl-rail:before{content:'';position:absolute;left:6px;top:6px;bottom:6px;width:1px;background:rgba(251,243,232,.22)}",
@@ -128,19 +130,36 @@ const CSS = [
     ".mtl-sum{margin-left:26px;display:none;border-radius:20px;padding:16px 22px;font-size:14px;opacity:.75}",
     ".mtl-shut .mtl-sum{display:block}",
     /* rows */
-    ".mtl-row{display:block;border-radius:24px;padding:20px 24px;height:172px;transition:height .7s var(--ease),filter .4s,transform .6s var(--ease)}",
+    ".mtl-cv{display:grid;grid-template-rows:1fr;transition:grid-template-rows .7s var(--ease),opacity .5s}",
+    ".mtl-cv>div{overflow:hidden;min-height:0}",
+    ".mtl-shut .mtl-cv{grid-template-rows:0fr;opacity:0}",
+    ".mtl-cv p{margin:12px 0 0;font-size:14px;line-height:1.5;opacity:.82}",
+    ".mtl-cv ul{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}",
+    ".mtl-cv li{font-size:12px;font-weight:600;padding:7px 11px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}",
+    /* rest = tinted glass, hover/focus = full solid colour */
+    ".mtl-fill{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 50%),color-mix(in srgb,var(--c) 34%,rgba(11,19,43,.3));color:#FBF3E8;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 22px 50px -26px rgba(0,0,0,.6);transition:background .55s var(--ease),color .4s,box-shadow .55s,height .7s var(--ease),transform .6s var(--ease),filter .4s}",
+    ".mtl-fill:before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 42%),var(--c);opacity:0;transition:opacity .55s var(--ease);pointer-events:none}",
+    ".mtl-fill>*{position:relative;z-index:1}",
+    ".mtl-fill>.mtl-sheen{position:absolute;z-index:2}",
+    ".mtl-row .dev,.mtl-strip .ic{position:absolute}",
+    "@media (hover:hover){.mtl-fill:hover,.mtl-fill:focus-visible{color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 26px 60px -22px color-mix(in srgb,var(--c) 75%,#000)}.mtl-fill:hover:before,.mtl-fill:focus-visible:before{opacity:1}}",
+    ".mtl-m .img.mtl-fill:before{opacity:1}",
+    ".mtl-m .img.mtl-fill{color:var(--ink)}",
+    ".mtl-row .mtl-eb{color:color-mix(in srgb,var(--c) 55%,#FBF3E8)}",
+    "@media (hover:hover){.mtl-row:hover .mtl-eb,.mtl-row:focus-visible .mtl-eb{color:inherit}}",
+    ".mtl-row{display:block;cursor:pointer;border-radius:24px;padding:20px 24px;height:172px;transition:height .7s var(--ease),filter .4s,transform .6s var(--ease)}",
     ".mtl-row .txt{position:relative;z-index:2;max-width:56%}",
     ".mtl-row .mtl-anton{font-size:32px;margin:8px 0 8px}",
     ".mtl-row p{margin:0;font-size:13px;line-height:1.4;opacity:.9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
     ".mtl-row .dev{position:absolute;right:22px;top:20px;width:38%;max-width:230px;transform-origin:right top;transition:transform .8s var(--ease)}",
     ".mtl-row .go{position:absolute;left:24px;bottom:20px;font-size:13px;font-weight:650;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .6s var(--ease)}",
-    "@media (hover:hover){.mtl-row:hover,.mtl-row:focus-visible{height:252px}.mtl-row:hover .dev,.mtl-row:focus-visible .dev{transform:scale(1.35) translateY(4px) rotate(-2deg)}.mtl-row:hover .mtl-anton{font-size:44px}.mtl-row:hover p{-webkit-line-clamp:4}.mtl-row:hover .go,.mtl-row:focus-visible .go{opacity:1;transform:none}.mtl-row:hover .mtl-sheen,.mtl-strip:hover .mtl-sheen{animation:mtlsw 1s var(--ease)}.mtl-dim .mtl-row:not(:hover),.mtl-dim .mtl-strip:not(:hover){filter:saturate(.8) brightness(.78)}}",
+    "@media (hover:hover){.mtl-row:hover,.mtl-row:focus-visible{height:252px}.mtl-row:hover .dev,.mtl-row:focus-visible .dev{transform:scale(1.35) translateY(4px) rotate(-2deg)}.mtl-row:hover .mtl-anton{font-size:40px}.mtl-row:hover p{-webkit-line-clamp:4}.mtl-row:hover .go,.mtl-row:focus-visible .go{opacity:1;transform:none}.mtl-row:hover .mtl-sheen,.mtl-strip:hover .mtl-sheen{animation:mtlsw 1s var(--ease)}.mtl-dim .mtl-row:not(:hover),.mtl-dim .mtl-strip:not(:hover){filter:saturate(.8) brightness(.78)}}",
     ".mtl-row .mtl-anton{transition:font-size .6s var(--ease)}",
     "@keyframes mtlsw{to{transform:translateX(620%) rotate(18deg)}}",
     ".mtl-soon{border-radius:20px;padding:18px 24px;font-size:14px;opacity:.8}",
     /* strips */
     ".mtl-own{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-self:stretch;min-height:520px}",
-    ".mtl-strip{border-radius:22px;padding:18px 14px;display:flex;flex-direction:column;justify-content:flex-end;transition:transform .6s var(--ease),filter .4s}",
+    ".mtl-strip{cursor:pointer;border-radius:22px;padding:18px 14px;display:flex;flex-direction:column;justify-content:flex-end;transition:transform .6s var(--ease),filter .4s}",
     ".mtl-strip .ic{position:absolute;top:24px;left:0;right:0;display:grid;place-items:center;opacity:.95}",
     ".mtl-strip .mtl-anton{font-size:30px;position:relative;z-index:2;writing-mode:vertical-rl;transform:rotate(180deg);align-self:flex-start;line-height:1;white-space:nowrap}",
     ".mtl-strip small{font-size:12px;font-weight:600;letter-spacing:.1em;opacity:.8;margin-top:8px}",
@@ -212,18 +231,13 @@ const CSS = [
 
 function Row(p: { w: Item; onOpen: (id: string) => void; phone: boolean }) {
     const w = p.w
+    const Tag: any = p.phone ? "div" : "a"
     return (
-        <a
+        <Tag
             className="mtl-row mtl-fill mtl-rim"
             data-rv=""
-            href={w.href}
+            {...(p.phone ? { role: "button", tabIndex: 0, "aria-haspopup": "dialog", onClick: () => p.onOpen(w.id), onKeyDown: (e: any) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); p.onOpen(w.id) } } } : { href: w.href })}
             style={{ ["--c" as any]: w.c, ["--ink" as any]: w.ink }}
-            onClick={(e) => {
-                if (p.phone) {
-                    e.preventDefault()
-                    p.onOpen(w.id)
-                }
-            }}
         >
             <span className="mtl-sheen" />
             <div className="txt">
@@ -233,7 +247,7 @@ function Row(p: { w: Item; onOpen: (id: string) => void; phone: boolean }) {
             </div>
             <div className="dev" aria-hidden="true"><Device k={w.dev} /></div>
             <span className="go">View case study</span>
-        </a>
+        </Tag>
     )
 }
 
@@ -362,28 +376,23 @@ export default function MidnightTimeline(props) {
             : null
 
     const byId = (id: string) => WORK.find((w) => w.id === id) as Item
+    const StripTag: any = phone ? "div" : "a"
     const strips = (
         <div className="mtl-own" onMouseEnter={() => setDim(true)} onMouseLeave={() => setDim(false)}>
             {OWN.map((o) => (
-                <a
+                <StripTag
                     key={o.id}
                     className="mtl-strip mtl-fill mtl-rim"
                     data-rv=""
-                    href={o.href}
+                    {...(phone ? { role: "button", tabIndex: 0, "aria-haspopup": "dialog", onClick: () => openM(o.id), onKeyDown: (e: any) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openM(o.id) } } } : { href: o.href })}
                     aria-label={o.t + ", " + o.y}
                     style={{ ["--c" as any]: o.c, ["--ink" as any]: o.ink }}
-                    onClick={(e) => {
-                        if (phone) {
-                            e.preventDefault()
-                            openM(o.id)
-                        }
-                    }}
                 >
                     <span className="mtl-sheen" />
                     <span className="ic"><Icon d={(IC as any)[o.icon || "sword"]} size={64} /></span>
                     <span className="mtl-anton">{o.t}</span>
                     <small>{o.y}</small>
-                </a>
+                </StripTag>
             ))}
         </div>
     )
@@ -408,6 +417,12 @@ export default function MidnightTimeline(props) {
                                 <div className="mtl-exp mtl-glass mtl-rim" data-rv="">
                                     <b>{yr.role}</b>
                                     <span>{yr.kind}</span>
+                                    <div className="mtl-cv">
+                                        <div>
+                                            <p>{yr.text}</p>
+                                            {yr.chips.length ? <ul>{yr.chips.map((c) => <li key={c}>{c}</li>)}</ul> : null}
+                                        </div>
+                                    </div>
                                     <button
                                         className="mtl-chev"
                                         aria-expanded={!isShut}
@@ -426,7 +441,7 @@ export default function MidnightTimeline(props) {
                                                     <Row w={byId(id)} phone={phone} onOpen={openM} />
                                                 </div>
                                             )) : (
-                                                <div className="mtl-soon mtl-glass mtl-rim" data-rv="">Case studies from this time are on the way.</div>
+                                                <div className="mtl-soon mtl-glass mtl-rim" data-rv="">{(yr as any).soon || "Case studies from this time are on the way."}</div>
                                             )}
                                         </div>
                                     </div>
