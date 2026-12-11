@@ -121,7 +121,7 @@ const CSS = [
     ".mtl-fill{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 42%),color-mix(in srgb,var(--c) 94%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -24px 40px -24px rgba(0,0,0,.28),0 22px 50px -24px color-mix(in srgb,var(--c) 70%,#000);color:var(--ink)}",
     ".mtl-sheen{position:absolute;top:-40%;bottom:-40%;left:-30%;width:24%;transform:translateX(-120%) rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);pointer-events:none}",
     /* experience card */
-    ".mtl-exp{position:relative;padding:6px 0 18px;min-height:0;align-self:stretch;display:flex;flex-direction:column;gap:6px}",
+    ".mtl-exp{position:sticky;top:120px;padding:6px 0 18px;min-height:0;align-self:start;display:flex;flex-direction:column;gap:6px}",
     ".mtl-exp b{font-size:21px;font-weight:650;line-height:1.2;padding-right:44px}",
     ".mtl-exp span{font-size:15px;opacity:.7}",
     ".mtl-chev{position:absolute;top:0;right:0;width:38px;height:38px;border-radius:50%;border:0;color:#FBF3E8;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);transition:transform .6s var(--ease),background .3s}",
@@ -174,6 +174,39 @@ const CSS = [
     ".mtl-strip .mtl-anton{font-size:30px;position:relative;z-index:2;writing-mode:vertical-rl;transform:rotate(180deg);align-self:flex-start;line-height:1;white-space:nowrap}",
     ".mtl-strip small{font-size:12px;font-weight:600;letter-spacing:.1em;opacity:.8;margin-top:8px}",
     "@media (hover:hover){.mtl-strip:hover{transform:translateY(-6px)}}",
+    /* plain rows (11 Dec 14:30): no cards, no glass. Hairline rows like the Experience column; hover = a solid square of the project colour */
+    ".mtl-row.mtl-fill,.mtl-strip.mtl-fill{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-radius:0;color:#FBF3E8;transition:color .3s ease}",
+    ".mtl-row.mtl-fill:before,.mtl-strip.mtl-fill:before{background:var(--c);border-radius:0;transition:opacity .3s ease}",
+    ".mtl-row.mtl-rim:after,.mtl-strip.mtl-rim:after,.mtl-row .mtl-sheen,.mtl-strip .mtl-sheen{display:none}",
+    "@media (hover:hover){.mtl-row.mtl-fill:hover,.mtl-row.mtl-fill:focus-visible,.mtl-strip.mtl-fill:hover,.mtl-strip.mtl-fill:focus-visible{color:var(--ink);box-shadow:none;transform:none}.mtl-dim .mtl-row:not(:hover),.mtl-dim .mtl-strip:not(:hover){filter:none}.mtl:has(.mtl-row:hover,.mtl-strip:hover) :is(.mtl-row,.mtl-strip):not(:hover){opacity:.5}}",
+    ".mtl-row,.mtl-strip{transition:opacity .45s var(--ease),color .3s ease}",
+    ".mtl-fold>div{gap:0}",
+    ".mtl-row{height:auto;min-height:136px;padding:24px 24px 26px;border-top:1px solid rgba(251,243,232,.16)}",
+    ".mtl-fold>div>div:last-child .mtl-row{border-bottom:1px solid rgba(251,243,232,.16)}",
+    ".mtl-row .txt{max-width:82%}",
+    ".mtl-row .mtl-anton{font-size:30px;margin:8px 0 8px}",
+    ".mtl-mk{margin-top:30px}",
+    ".mtl-strip{display:block;padding:0;border:1px solid rgba(251,243,232,.16)}",
+    ".mtl-strip .lab{position:sticky;top:120px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:18px 14px}",
+    ".mtl-strip .lab .ic{position:relative;top:auto;left:auto;right:auto;width:100%;height:auto;aspect-ratio:1;border-radius:0;display:block}",
+    ".mtl-strip .lab .ic .mtl-img{border-radius:0}",
+    ".mtl-strip .mtl-anton{align-self:flex-start}",
+    ".mtl-strip small{margin-top:0}",
+    ".mtl-soon,.mtl-sum{background:none;border-radius:0;border-top:1px solid rgba(251,243,232,.16);border-bottom:1px solid rgba(251,243,232,.16);padding:22px 24px;opacity:.7}",
+    /* hover preview that follows the cursor: project image (or its colour) + subtext */
+    ".mtl-peek{--ease:cubic-bezier(.16,1,.3,1);position:fixed;left:0;top:0;z-index:9990;width:320px;pointer-events:none;opacity:0;transition:opacity .22s ease;color:#FBF3E8;font-family:'Mona Sans',sans-serif;will-change:transform,opacity}",
+    ".mtl-peek *{box-sizing:border-box}",
+    ".mtl-peek.on{opacity:1}",
+    ".mtl-peek .pk-in{transform:scale(.9) rotate(-3deg);transform-origin:0 0;transition:transform .5s var(--ease);box-shadow:0 34px 70px -24px rgba(0,0,0,.75)}",
+    ".mtl-peek.on .pk-in{transform:none}",
+    ".mtl-peek .pk-img{aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden;color:var(--ink)}",
+    ".mtl-peek .pk-img .mtl-img{border-radius:0}",
+    ".mtl-peek .pk-img .dev{width:64%}",
+    ".mtl-peek .pk-img .mtl-anton{font-size:40px;padding:20px;text-align:center}",
+    ".mtl-peek .pk-txt{background:#0B132B;padding:14px 16px 16px;border:1px solid rgba(251,243,232,.16);border-top:0}",
+    ".mtl-peek .pk-tags{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:.7;margin-bottom:6px;line-height:1.5}",
+    ".mtl-peek p{margin:0;font-size:14px;line-height:1.45}",
+    "@media (hover:none),(pointer:coarse){.mtl-peek{display:none}}",
     /* device art */
     ".mtl-lap .mtl-scr{background:#0f1730;border-radius:9px 9px 0 0;padding:6px;box-shadow:0 0 0 1.5px #2a3355;aspect-ratio:16/10}",
     ".mtl-ui{background:#F5F6FA;border-radius:4px;height:100%;padding:8px;color:#0B132B;display:flex;gap:7px;font-size:8px}",
@@ -194,7 +227,7 @@ const CSS = [
     ".mtl-phones{display:flex;gap:10px;justify-content:flex-end;align-items:flex-end}",
     ".mtl-ph{width:42%;aspect-ratio:9/17;background:#0f1730;border-radius:16px;padding:4px;box-shadow:0 0 0 1.5px #2a3355,0 14px 30px -10px rgba(0,0,0,.5)}",
     /* reveal (Pascal-style: fade, rise and un-blur, staggered) */
-    ".mtl-anim [data-rv]{opacity:0;filter:blur(12px);transform:translateY(26px);transition:opacity .9s ease,filter 1s ease,transform 1.2s var(--ease),height .7s var(--ease)}",
+    ".mtl-anim [data-rv]{opacity:0;filter:blur(8px);transform:translateY(34px);transition:opacity .8s ease,filter .9s ease,transform 1.1s var(--ease),height .7s var(--ease)}",
     ".mtl-anim [data-rv].in{opacity:1;filter:none;transform:none}",
     /* phone */
     ".mtl.ph .mtl-grid,.mtl.ph .mtl-year{display:block}",
@@ -206,8 +239,10 @@ const CSS = [
     ".mtl.ph .mtl-year:before{left:56px}",
     ".mtl.ph .mtl-year{padding-top:0;margin-top:8px}",
     ".mtl.ph .mtl-y{transform:translateY(-9px);margin-bottom:2px;display:inline-block}",
-    ".mtl.ph .mtl-exp{min-height:0;margin-bottom:12px}",
-    ".mtl.ph .mtl-row{height:186px;padding:18px 18px}",
+    ".mtl.ph .mtl-exp{min-height:0;margin-bottom:12px;position:relative;top:auto}",
+    ".mtl.ph .mtl-strip .lab{position:relative;top:auto}",
+    ".mtl.ph .mtl-row{height:auto;min-height:150px}",
+    ".mtl.ph .mtl-row{padding:20px 18px}",
     ".mtl.ph .mtl-row .txt{max-width:62%}",
     ".mtl.ph .mtl-row .mtl-anton{font-size:28px}",
     ".mtl.ph .mtl-row p{-webkit-line-clamp:2;font-size:12.5px}",
@@ -240,7 +275,7 @@ const CSS = [
     "@media (prefers-reduced-motion: reduce){.mtl *,.mtl-m,.mtl-m *,.mtl-scrim{transition:none!important;animation:none!important}}",
 ].join("\n")
 
-function Row(p: { w: Item; onOpen: (id: string) => void; phone: boolean; img?: any }) {
+function Row(p: { w: Item; onOpen: (id: string) => void; phone: boolean; peek: (id: string | null, el?: HTMLElement) => void }) {
     const w = p.w
     const Tag: any = p.phone ? "div" : "a"
     return (
@@ -249,14 +284,16 @@ function Row(p: { w: Item; onOpen: (id: string) => void; phone: boolean; img?: a
             data-rv=""
             {...(p.phone ? { role: "button", tabIndex: 0, "aria-haspopup": "dialog", onClick: () => p.onOpen(w.id), onKeyDown: (e: any) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); p.onOpen(w.id) } } } : { href: w.href })}
             style={{ ["--c" as any]: w.c, ["--ink" as any]: w.ink }}
+            onMouseEnter={() => p.peek(w.id)}
+            onMouseLeave={() => p.peek(null)}
+            onFocus={(e: any) => p.peek(w.id, e.currentTarget)}
+            onBlur={() => p.peek(null)}
         >
-            <span className="mtl-sheen" />
             <div className="txt">
                 <div className="mtl-eb">{w.n} &#8212; {w.cat}</div>
                 <div className="mtl-anton">{w.t}</div>
                 <p>{w.d}</p>
             </div>
-            {p.img && p.img.src ? <div className="dev"><Pic img={p.img} /></div> : null}
         </Tag>
     )
 }
@@ -272,6 +309,62 @@ export default function MidnightTimeline(props) {
     const closeRef = useRef<HTMLButtonElement>(null)
     const lastFocus = useRef<HTMLElement | null>(null)
     const isCanvas = RenderTarget.current() === RenderTarget.canvas
+    // hover preview (desktop mouse only)
+    const [fine, setFine] = useState(false)
+    const [pk, setPk] = useState<{ id: string; on: boolean }>({ id: "", on: false })
+    const pkRef = useRef<HTMLDivElement>(null)
+    const pos = useRef({ x: 0, y: 0, tx: 0, ty: 0, raf: 0, snap: true })
+    useEffect(() => {
+        if (isCanvas || typeof window === "undefined" || !window.matchMedia) return
+        const mq = window.matchMedia("(hover: hover) and (pointer: fine)")
+        const set = () => setFine(mq.matches)
+        set()
+        mq.addEventListener ? mq.addEventListener("change", set) : mq.addListener(set)
+        return () => (mq.removeEventListener ? mq.removeEventListener("change", set) : mq.removeListener(set))
+    }, [])
+    function place() {
+        const p = pos.current
+        const el = pkRef.current
+        if (!el) return
+        if (p.snap) { p.x = p.tx; p.y = p.ty; p.snap = false }
+        else { p.x += (p.tx - p.x) * 0.2; p.y += (p.ty - p.y) * 0.2 }
+        el.style.transform = "translate3d(" + p.x.toFixed(1) + "px," + p.y.toFixed(1) + "px,0)"
+        p.raf = Math.abs(p.tx - p.x) > 0.4 || Math.abs(p.ty - p.y) > 0.4 ? requestAnimationFrame(place) : 0
+    }
+    function aim(cx: number, cy: number) {
+        const p = pos.current
+        const el = pkRef.current
+        const w = el ? el.offsetWidth : 320
+        const h = el ? el.offsetHeight : 300
+        let tx = cx + 28
+        let ty = cy + 20
+        if (tx + w > window.innerWidth - 16) tx = cx - w - 28
+        if (ty + h > window.innerHeight - 16) ty = Math.max(16, window.innerHeight - h - 16)
+        p.tx = tx
+        p.ty = ty
+        if (!p.raf) p.raf = requestAnimationFrame(place)
+    }
+    useEffect(() => {
+        if (!fine || phone) return
+        const mv = (e: PointerEvent) => aim(e.clientX, e.clientY)
+        window.addEventListener("pointermove", mv, { passive: true })
+        return () => {
+            window.removeEventListener("pointermove", mv)
+            cancelAnimationFrame(pos.current.raf)
+            pos.current.raf = 0
+        }
+    }, [fine, phone])
+    function peek(id: string | null, el?: HTMLElement) {
+        if (!fine || phone) return
+        if (id) {
+            if (!pk.on) pos.current.snap = true
+            if (el) {
+                const r = el.getBoundingClientRect()
+                aim(r.left + r.width * 0.55, r.top + 8)
+            }
+            setPk({ id, on: true })
+        } else setPk((s) => ({ id: s.id, on: false }))
+    }
 
     useEffect(() => {
         const el = ref.current
@@ -299,8 +392,10 @@ export default function MidnightTimeline(props) {
             (es) => {
                 es.forEach((e) => {
                     if (e.isIntersecting) {
-                        queue.push(e.target)
-                        io.unobserve(e.target)
+                        if (!e.target.classList.contains("in")) queue.push(e.target)
+                    } else if (e.boundingClientRect.top > 0) {
+                        // left through the bottom (scrolling back up): reset so it plays again
+                        e.target.classList.remove("in")
                     }
                 })
                 if (queue.length && !timer) timer = setTimeout(flush, 30)
@@ -386,9 +481,30 @@ export default function MidnightTimeline(props) {
             : null
 
     const byId = (id: string) => WORK.find((w) => w.id === id) as Item
+    const pi = pk.id ? ALL.find((x) => x.id === pk.id) : null
+    const pimg = pi ? props["img_" + pi.id] : null
+    const peekEl =
+        fine && !phone && !isCanvas && typeof document !== "undefined"
+            ? createPortal(
+                  <div ref={pkRef} className={"mtl-peek" + (pk.on && pi ? " on" : "")} aria-hidden="true">
+                      {pi ? (
+                          <div className="pk-in">
+                              <div className="pk-img" style={{ background: pi.c, ["--ink" as any]: pi.ink }}>
+                                  {pimg && pimg.src ? <Pic img={pimg} /> : pi.dev ? <div className="dev"><Device k={pi.dev} /></div> : <span className="mtl-anton">{pi.t}</span>}
+                              </div>
+                              <div className="pk-txt">
+                                  <div className="pk-tags">{pi.tags}</div>
+                                  <p>{pi.d}</p>
+                              </div>
+                          </div>
+                      ) : null}
+                  </div>,
+                  document.body
+              )
+            : null
     const StripTag: any = phone ? "div" : "a"
     const strips = (list: Item[], perYear?: boolean) => (
-        <div className={"mtl-own" + (perYear ? " mtl-ownc" : "")} onMouseEnter={() => setDim(true)} onMouseLeave={() => setDim(false)}>
+        <div className={"mtl-own" + (perYear ? " mtl-ownc" : "")}>
             {list.map((o) => (
                 <StripTag
                     key={o.id}
@@ -397,11 +513,15 @@ export default function MidnightTimeline(props) {
                     {...(phone ? { role: "button", tabIndex: 0, "aria-haspopup": "dialog", onClick: () => openM(o.id), onKeyDown: (e: any) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openM(o.id) } } } : { href: o.href })}
                     aria-label={o.t + ", " + o.y}
                     style={{ ["--c" as any]: o.c, ["--ink" as any]: o.ink, gridColumn: perYear ? OWN.indexOf(o) + 1 : undefined }}
+                    onMouseEnter={() => peek(o.id)}
+                    onMouseLeave={() => peek(null)}
+                    onFocus={(e: any) => peek(o.id, e.currentTarget)}
+                    onBlur={() => peek(null)}
                 >
-                    <span className="mtl-sheen" />
-                    {props["img_" + o.id] && props["img_" + o.id].src ? <span className="ic"><Pic img={props["img_" + o.id]} /></span> : null}
-                    <span className="mtl-anton">{o.t}</span>
-                    <small>{o.y}</small>
+                    <span className="lab">
+                        <span className="mtl-anton">{o.t}</span>
+                        <small>{o.y}</small>
+                    </span>
                 </StripTag>
             ))}
         </div>
@@ -442,20 +562,20 @@ export default function MidnightTimeline(props) {
                                         <Icon d={IC.down} size={18} />
                                     </button>
                                 </div>
-                                {(yr as any).soon === false ? null : <div className="mtl-rail" onMouseEnter={() => setDim(true)} onMouseLeave={() => setDim(false)}>
+                                {(yr as any).soon === false ? null : <div className="mtl-rail">
                                     <div className="mtl-fold">
                                         <div>
                                             {n ? yr.work.map((id) => (
                                                 <div key={id} style={{ position: "relative" }}>
                                                     <span className="mtl-mk" aria-hidden="true" style={{ left: -26 }}><Icon d={IC.right} size={13} /></span>
-                                                    <Row w={byId(id)} phone={phone} onOpen={openM} img={props["img_" + id]} />
+                                                    <Row w={byId(id)} phone={phone} onOpen={openM} peek={peek} />
                                                 </div>
                                             )) : (
-                                                <div className="mtl-soon mtl-glass mtl-rim" data-rv="">{(yr as any).soon || "Case studies from this time are on the way."}</div>
+                                                <div className="mtl-soon" data-rv="">{(yr as any).soon || "Case studies from this time are on the way."}</div>
                                             )}
                                         </div>
                                     </div>
-                                    <div className="mtl-sum mtl-glass mtl-rim">{n ? n + (n > 1 ? " projects" : " project") + " hidden" : "Nothing here yet"}</div>
+                                    <div className="mtl-sum">{n ? n + (n > 1 ? " projects" : " project") + " hidden" : "Nothing here yet"}</div>
                                 </div>}
                                 {phone ? null : strips(OWN.filter((o) => o.y === yr.y), true)}
                             </div>
@@ -471,6 +591,7 @@ export default function MidnightTimeline(props) {
                 </>
             ) : null}
             {modal}
+            {peekEl}
         </div>
     )
 }
