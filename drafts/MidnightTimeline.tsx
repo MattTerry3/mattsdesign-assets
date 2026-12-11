@@ -121,10 +121,10 @@ const CSS = [
     ".mtl-fill{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 42%),color-mix(in srgb,var(--c) 94%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -24px 40px -24px rgba(0,0,0,.28),0 22px 50px -24px color-mix(in srgb,var(--c) 70%,#000);color:var(--ink)}",
     ".mtl-sheen{position:absolute;top:-40%;bottom:-40%;left:-30%;width:24%;transform:translateX(-120%) rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);pointer-events:none}",
     /* experience card */
-    ".mtl-exp{border-radius:26px;padding:24px 26px;min-height:120px;align-self:stretch;display:flex;flex-direction:column;gap:6px}",
+    ".mtl-exp{position:relative;padding:6px 0 18px;min-height:0;align-self:stretch;display:flex;flex-direction:column;gap:6px}",
     ".mtl-exp b{font-size:21px;font-weight:650;line-height:1.2;padding-right:44px}",
     ".mtl-exp span{font-size:15px;opacity:.7}",
-    ".mtl-chev{position:absolute;top:16px;right:16px;width:38px;height:38px;border-radius:50%;border:0;color:#FBF3E8;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);transition:transform .6s var(--ease),background .3s}",
+    ".mtl-chev{position:absolute;top:0;right:0;width:38px;height:38px;border-radius:50%;border:0;color:#FBF3E8;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);transition:transform .6s var(--ease),background .3s}",
     ".mtl-chev:hover{background:rgba(255,255,255,.16)}",
     ".mtl-chev:focus-visible,.mtl-row:focus-visible,.mtl-strip:focus-visible,.mtl-m button:focus-visible,.mtl-m a:focus-visible{outline:3px solid #5BC0DE;outline-offset:3px}",
     ".mtl-shut .mtl-chev{transform:rotate(-90deg)}",
@@ -152,13 +152,13 @@ const CSS = [
     ".mtl-m .img.mtl-fill{color:var(--ink)}",
     ".mtl-row .mtl-eb{color:color-mix(in srgb,var(--c) 55%,#FBF3E8)}",
     "@media (hover:hover){.mtl-row:hover .mtl-eb,.mtl-row:focus-visible .mtl-eb{color:inherit}}",
-    ".mtl-row{display:block;cursor:pointer;border-radius:24px;padding:20px 24px;height:172px;transition:height .7s var(--ease),filter .4s,transform .6s var(--ease)}",
+    ".mtl-row{display:block;cursor:pointer;border-radius:24px;padding:20px 24px;height:172px;transition:filter .4s,transform .6s var(--ease)}",
     ".mtl-row .txt{position:relative;z-index:2;max-width:56%}",
     ".mtl-row .mtl-anton{font-size:32px;margin:8px 0 8px}",
     ".mtl-row p{margin:0;font-size:13px;line-height:1.4;opacity:.9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
     ".mtl-row .dev{position:absolute;right:22px;top:20px;width:38%;max-width:230px;transform-origin:right top;transition:transform .8s var(--ease)}",
     ".mtl-row .go{position:absolute;left:24px;bottom:20px;font-size:13px;font-weight:650;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .6s var(--ease)}",
-    "@media (hover:hover){.mtl-row:hover,.mtl-row:focus-visible{height:252px}.mtl-row:hover .dev,.mtl-row:focus-visible .dev{transform:scale(1.35) translateY(4px) rotate(-2deg)}.mtl-row:hover .mtl-anton{font-size:40px}.mtl-row:hover p{-webkit-line-clamp:4}.mtl-row:hover .go,.mtl-row:focus-visible .go{opacity:1;transform:none}.mtl-row:hover .mtl-sheen,.mtl-strip:hover .mtl-sheen{animation:mtlsw 1s var(--ease)}.mtl-dim .mtl-row:not(:hover),.mtl-dim .mtl-strip:not(:hover){filter:saturate(.8) brightness(.78)}}",
+    "@media (hover:hover){.mtl-row:hover .dev,.mtl-row:focus-visible .dev{transform:translateY(-4px)}.mtl-row:hover .go,.mtl-row:focus-visible .go{opacity:1;transform:none}.mtl-row:hover .mtl-sheen,.mtl-strip:hover .mtl-sheen{animation:mtlsw 1s var(--ease)}.mtl-dim .mtl-row:not(:hover),.mtl-dim .mtl-strip:not(:hover){filter:saturate(.8) brightness(.78)}}",
     ".mtl-row .mtl-anton{transition:font-size .6s var(--ease)}",
     "@keyframes mtlsw{to{transform:translateX(620%) rotate(18deg)}}",
     ".mtl-soon{border-radius:20px;padding:18px 24px;font-size:14px;opacity:.8}",
@@ -257,7 +257,6 @@ function Row(p: { w: Item; onOpen: (id: string) => void; phone: boolean; img?: a
                 <p>{w.d}</p>
             </div>
             {p.img && p.img.src ? <div className="dev"><Pic img={p.img} /></div> : null}
-            <span className="go">View case study</span>
         </Tag>
     )
 }
@@ -425,7 +424,7 @@ export default function MidnightTimeline(props) {
                         return (
                             <div key={yr.y} className={"mtl-year" + (isShut ? " mtl-shut" : "")}>
                                 <div className="mtl-y">{yr.y}</div>
-                                <div className="mtl-exp mtl-glass mtl-rim" data-rv="">
+                                <div className="mtl-exp" data-rv="">
                                     <b>{yr.role}</b>
                                     <span>{yr.kind}</span>
                                     <div className="mtl-cv">
