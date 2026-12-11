@@ -34,19 +34,24 @@ const WORK: Item[] = [
     { id: "mob", n: "01", cat: "Corporate UX", t: "Mobile payment approvals", d: "Business clients found approving payments on the web slow and confusing.", c: "#5BC0DE", ink: "#0B132B", dev: "mob", href: "/work/payment-approvals-app", tags: "2025 / Corporate UX / Mobile / Usability testing" },
 ]
 const OWN: Item[] = [
-    { id: "mf", n: "", cat: "Personal", t: "Mythical fighter", d: "A mythical fighter game I designed and built on Roblox.", c: "#2E8B57", ink: "#FFFFFF", dev: "", icon: "sword", y: "2026", href: "/work/mythical-fighter", tags: "2026 / Game design / Roblox" },
-    { id: "pp", n: "", cat: "Personal", t: "Personal project", d: "An app for musicians to connect with their fans.", c: "#7C3AED", ink: "#FFFFFF", dev: "", icon: "music", y: "2025", href: "/work/research-first-delivery", tags: "2025 / Product design / Music" },
-    { id: "rk", n: "", cat: "Personal", t: "RK racing", d: "An immersive go-kart racing experience on Roblox.", c: "#1F6B3A", ink: "#FFFFFF", dev: "", icon: "flag", y: "2024", href: "/work/rk-racing", tags: "2024 / Game design / Roblox" },
+    { id: "mf", n: "", cat: "Personal", t: "Mythical fighter", d: "A mythical fighter game I designed and built on Roblox.", c: "#2E8B57", ink: "#FFFFFF", dev: "", icon: "", y: "2026", href: "/work/mythical-fighter", tags: "2026 / Game design / Roblox" },
+    { id: "pp", n: "", cat: "Personal", t: "Personal project", d: "An app for musicians to connect with their fans.", c: "#7C3AED", ink: "#FFFFFF", dev: "", icon: "", y: "2025", href: "/work/research-first-delivery", tags: "2025 / Product design / Music" },
+    { id: "rk", n: "", cat: "Personal", t: "RK racing", d: "An immersive go-kart racing experience on Roblox.", c: "#1F6B3A", ink: "#FFFFFF", dev: "", icon: "", y: "2024", href: "/work/rk-racing", tags: "2024 / Game design / Roblox" },
 ]
 const YEARS = [
     { y: "2026", role: "UX/ Product designer", kind: "Employed", text: "I lead end to end UX across mobile and web for complex payment, approval, transfer and account journeys.", chips: ["Research", "Journey design", "Design systems"], work: ["pay", "int", "art"] },
     { y: "2025", role: "UX/ Product designer", kind: "Employed", text: "I helped set up the first in-house corporate design team and ran the division's first client interviews.", chips: ["Client interviews", "Usability testing"], work: ["mob"] },
     { y: "2024", role: "Assistant UX", kind: "Employed/ freelance", text: "I designed credit card onboarding journeys in an agile squad, from discovery to high fidelity prototypes, and planned usability and A/B tests.", chips: ["A/B testing", "WCAG 2.2", "Agile"], work: [] as string[] },
-    { y: "Earlier", role: "Customer facing", kind: "Bank branches", text: "Three and a half years as the voice of the customer. It's where I learned what really goes wrong for people, and it still shapes how I design.", chips: [] as string[], work: [] as string[], soon: false },
-    { y: "Study", role: "BA (Hons) Music Business and Production, 2:1", kind: "University of Kent, Scholar", text: "Music Business at Belmont University, Nashville, USA. Dean's List, 3.87 GPA.", chips: ["Accessibility Champion (DAC)", "Lean Six Sigma Yellow Belt", "NN/g: AI and the Human Mind"], work: [] as string[], soon: false },
+    { y: "2023", role: "Customer facing", kind: "Bank branches", text: "Three and a half years as the voice of the customer. It's where I learned what really goes wrong for people, and it still shapes how I design.", chips: [] as string[], work: [] as string[], soon: false },
+    { y: "2022", role: "BA (Hons) Music Business and Production, 2:1", kind: "University of Kent, Scholar", text: "Music Business at Belmont University, Nashville, USA. Dean's List, 3.87 GPA.", chips: ["Accessibility Champion (DAC)", "Lean Six Sigma Yellow Belt", "NN/g: AI and the Human Mind"], work: [] as string[], soon: false },
 ]
 const ALL = WORK.concat(OWN)
 
+function Pic(p: { img?: any; big?: boolean }) {
+    const im = p.img
+    if (!im || !im.src) return null
+    return <img className="mtl-img" src={im.src} srcSet={im.srcSet} alt={im.alt || ""} loading="lazy" decoding="async" />
+}
 function Bars(p: { w?: string }) {
     return <i className="mtl-bar" style={{ width: p.w || "100%" }} />
 }
@@ -100,9 +105,9 @@ const CSS = [
     ".mtl-eb{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;opacity:.85}",
     ".mtl-grid{display:grid;grid-template-columns:72px minmax(240px,.8fr) minmax(0,1.6fr) minmax(250px,.62fr);column-gap:16px}",
     ".mtl-head{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;opacity:.65;padding:0 4px 14px}",
-    ".mtl-body{grid-column:1/4;display:flex;flex-direction:column;gap:18px}",
-    ".mtl-year{display:grid;grid-template-columns:72px minmax(240px,.8fr) minmax(0,1.6fr);column-gap:16px;position:relative;padding-top:26px}",
-    ".mtl-year:before{content:'';position:absolute;left:58px;right:-2000px;top:0;height:1px;background:rgba(251,243,232,.2);z-index:0}",
+    ".mtl-body{grid-column:1/5;display:flex;flex-direction:column;gap:18px}",
+    ".mtl-year{display:grid;grid-template-columns:72px minmax(240px,.8fr) minmax(0,1.6fr) minmax(250px,.62fr);column-gap:16px;position:relative;padding-top:26px}",
+    ".mtl-year:before{content:'';position:absolute;left:58px;right:0;top:0;height:1px;background:rgba(251,243,232,.2);z-index:0}",
     ".mtl-year:after{content:'';position:absolute;left:-60px;width:52px;top:0;height:1px;background:rgba(251,243,232,.2)}",
     ".mtl-y{position:absolute;left:0;top:-9px;max-width:56px;font-size:12px;font-weight:600;letter-spacing:.1em;font-variant-numeric:tabular-nums;opacity:.75;line-height:18px}",
     ".mtl-rail{position:relative;grid-column:3}",
@@ -135,7 +140,7 @@ const CSS = [
     ".mtl-shut .mtl-cv{grid-template-rows:0fr;opacity:0}",
     ".mtl-cv p{margin:12px 0 0;font-size:14px;line-height:1.5;opacity:.82}",
     ".mtl-cv ul{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}",
-    ".mtl-cv li{font-size:12px;font-weight:600;padding:7px 11px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}",
+    ".mtl-cv li{font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.22)}",
     /* rest = tinted glass, hover/focus = full solid colour */
     ".mtl-fill{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 50%),color-mix(in srgb,var(--c) 34%,rgba(11,19,43,.3));color:#FBF3E8;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 22px 50px -26px rgba(0,0,0,.6);transition:background .55s var(--ease),color .4s,box-shadow .55s,height .7s var(--ease),transform .6s var(--ease),filter .4s}",
     ".mtl-fill:before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 42%),var(--c);opacity:0;transition:opacity .55s var(--ease);pointer-events:none}",
@@ -158,7 +163,12 @@ const CSS = [
     "@keyframes mtlsw{to{transform:translateX(620%) rotate(18deg)}}",
     ".mtl-soon{border-radius:20px;padding:18px 24px;font-size:14px;opacity:.8}",
     /* strips */
-    ".mtl-own{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-self:stretch;min-height:520px}",
+    ".mtl-own{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-self:stretch}",
+    ".mtl-ownc{grid-column:4;min-height:240px}",
+    ".mtl-img{display:block;width:100%;height:100%;object-fit:cover;border-radius:14px}",
+    ".mtl-row .dev{aspect-ratio:16/10;border-radius:14px;overflow:hidden;box-shadow:0 14px 30px -14px rgba(0,0,0,.6)}",
+    ".mtl-strip .ic{top:12px;left:10px;right:10px;height:38%;border-radius:12px;overflow:hidden}",
+    ".mtl-m .img .mtl-img{border-radius:0}",
     ".mtl-strip{cursor:pointer;border-radius:22px;padding:18px 14px;display:flex;flex-direction:column;justify-content:flex-end;transition:transform .6s var(--ease),filter .4s}",
     ".mtl-strip .ic{position:absolute;top:24px;left:0;right:0;display:grid;place-items:center;opacity:.95}",
     ".mtl-strip .mtl-anton{font-size:30px;position:relative;z-index:2;writing-mode:vertical-rl;transform:rotate(180deg);align-self:flex-start;line-height:1;white-space:nowrap}",
@@ -189,6 +199,7 @@ const CSS = [
     /* phone */
     ".mtl.ph .mtl-grid,.mtl.ph .mtl-year{display:block}",
     ".mtl.ph .mtl-heads{display:none}",
+    ".mtl.ph .mtl-ownc{display:none}",
     ".mtl.ph .mtl-year{padding-top:14px;margin-bottom:22px}",
     ".mtl.ph .mtl-year:before{right:0}",
     ".mtl.ph .mtl-y{position:static;margin-bottom:10px}",
@@ -229,7 +240,7 @@ const CSS = [
     "@media (prefers-reduced-motion: reduce){.mtl *,.mtl-m,.mtl-m *,.mtl-scrim{transition:none!important;animation:none!important}}",
 ].join("\n")
 
-function Row(p: { w: Item; onOpen: (id: string) => void; phone: boolean }) {
+function Row(p: { w: Item; onOpen: (id: string) => void; phone: boolean; img?: any }) {
     const w = p.w
     const Tag: any = p.phone ? "div" : "a"
     return (
@@ -245,7 +256,7 @@ function Row(p: { w: Item; onOpen: (id: string) => void; phone: boolean }) {
                 <div className="mtl-anton">{w.t}</div>
                 <p>{w.d}</p>
             </div>
-            <div className="dev" aria-hidden="true"><Device k={w.dev} /></div>
+            {p.img && p.img.src ? <div className="dev"><Pic img={p.img} /></div> : null}
             <span className="go">View case study</span>
         </Tag>
     )
@@ -355,7 +366,7 @@ export default function MidnightTimeline(props) {
                           <style>{CSS}</style>
                           <div className={"swap" + (swap ? " out" : "")}>
                               <div className="img mtl-fill" style={{ ["--c" as any]: cur.c, ["--ink" as any]: cur.ink }}>
-                                  {cur.dev ? <div className="dev"><Device k={cur.dev} big /></div> : <Icon d={(IC as any)[cur.icon || "sword"]} size={110} />}
+                                  {props["img_" + cur.id] && props["img_" + cur.id].src ? <Pic img={props["img_" + cur.id]} big /> : <span className="mtl-anton" style={{ fontSize: 44, padding: 24, textAlign: "center" }}>{cur.t}</span>}
                               </div>
                               <div className="panel mtl-glass mtl-rim">
                                   <div className="meta">{cur.tags}</div>
@@ -377,19 +388,19 @@ export default function MidnightTimeline(props) {
 
     const byId = (id: string) => WORK.find((w) => w.id === id) as Item
     const StripTag: any = phone ? "div" : "a"
-    const strips = (
-        <div className="mtl-own" onMouseEnter={() => setDim(true)} onMouseLeave={() => setDim(false)}>
-            {OWN.map((o) => (
+    const strips = (list: Item[], perYear?: boolean) => (
+        <div className={"mtl-own" + (perYear ? " mtl-ownc" : "")} onMouseEnter={() => setDim(true)} onMouseLeave={() => setDim(false)}>
+            {list.map((o) => (
                 <StripTag
                     key={o.id}
                     className="mtl-strip mtl-fill mtl-rim"
                     data-rv=""
                     {...(phone ? { role: "button", tabIndex: 0, "aria-haspopup": "dialog", onClick: () => openM(o.id), onKeyDown: (e: any) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openM(o.id) } } } : { href: o.href })}
                     aria-label={o.t + ", " + o.y}
-                    style={{ ["--c" as any]: o.c, ["--ink" as any]: o.ink }}
+                    style={{ ["--c" as any]: o.c, ["--ink" as any]: o.ink, gridColumn: perYear ? OWN.indexOf(o) + 1 : undefined }}
                 >
                     <span className="mtl-sheen" />
-                    <span className="ic"><Icon d={(IC as any)[o.icon || "sword"]} size={64} /></span>
+                    {props["img_" + o.id] && props["img_" + o.id].src ? <span className="ic"><Pic img={props["img_" + o.id]} /></span> : null}
                     <span className="mtl-anton">{o.t}</span>
                     <small>{o.y}</small>
                 </StripTag>
@@ -438,7 +449,7 @@ export default function MidnightTimeline(props) {
                                             {n ? yr.work.map((id) => (
                                                 <div key={id} style={{ position: "relative" }}>
                                                     <span className="mtl-mk" aria-hidden="true" style={{ left: -26 }}><Icon d={IC.right} size={13} /></span>
-                                                    <Row w={byId(id)} phone={phone} onOpen={openM} />
+                                                    <Row w={byId(id)} phone={phone} onOpen={openM} img={props["img_" + id]} />
                                                 </div>
                                             )) : (
                                                 <div className="mtl-soon mtl-glass mtl-rim" data-rv="">{(yr as any).soon || "Case studies from this time are on the way."}</div>
@@ -447,16 +458,17 @@ export default function MidnightTimeline(props) {
                                     </div>
                                     <div className="mtl-sum mtl-glass mtl-rim">{n ? n + (n > 1 ? " projects" : " project") + " hidden" : "Nothing here yet"}</div>
                                 </div>}
+                                {phone ? null : strips(OWN.filter((o) => o.y === yr.y), true)}
                             </div>
                         )
                     })}
                 </div>
-                {phone ? null : <div style={{ paddingTop: 16, display: "flex" }}>{strips}</div>}
+
             </div>
             {phone ? (
                 <>
                     <div className="mtl-head mtl-ownhead">Personal projects</div>
-                    {strips}
+                    {strips(OWN)}
                 </>
             ) : null}
             {modal}
@@ -464,4 +476,12 @@ export default function MidnightTimeline(props) {
     )
 }
 
-addPropertyControls(MidnightTimeline, {})
+addPropertyControls(MidnightTimeline, {
+    img_pay: { type: ControlType.ResponsiveImage, title: "Payments image" },
+    img_int: { type: ControlType.ResponsiveImage, title: "Internal platform image" },
+    img_art: { type: ControlType.ResponsiveImage, title: "Prototyping article image" },
+    img_mob: { type: ControlType.ResponsiveImage, title: "Mobile approvals image" },
+    img_mf: { type: ControlType.ResponsiveImage, title: "Mythical fighter image" },
+    img_pp: { type: ControlType.ResponsiveImage, title: "Personal project image" },
+    img_rk: { type: ControlType.ResponsiveImage, title: "RK racing image" },
+})
