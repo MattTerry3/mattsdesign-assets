@@ -42,8 +42,8 @@ const YEARS = [
     { y: "2026", role: "UX/ Product designer", kind: "Employed", text: "I lead end to end UX across mobile and web for complex payment, approval, transfer and account journeys.", chips: ["Research", "Journey design", "Design systems"], work: ["pay", "int", "art"] },
     { y: "2025", role: "UX/ Product designer", kind: "Employed", text: "I helped set up the first in-house corporate design team and ran the division's first client interviews.", chips: ["Client interviews", "Usability testing"], work: ["mob"] },
     { y: "2024", role: "Assistant UX", kind: "Employed/ freelance", text: "I designed credit card onboarding journeys in an agile squad, from discovery to high fidelity prototypes, and planned usability and A/B tests.", chips: ["A/B testing", "WCAG 2.2", "Agile"], work: [] as string[] },
-    { y: "Earlier", role: "Customer facing", kind: "Bank branches", text: "Three and a half years as the voice of the customer. It's where I learned what really goes wrong for people, and it still shapes how I design.", chips: [] as string[], work: [] as string[], soon: "Where it started." },
-    { y: "Study", role: "BA (Hons) Music Business and Production, 2:1", kind: "University of Kent, Scholar", text: "Music Business at Belmont University, Nashville, USA. Dean's List, 3.87 GPA.", chips: ["Accessibility Champion (DAC)", "Lean Six Sigma Yellow Belt", "NN/g: AI and the Human Mind"], work: [] as string[], soon: "Qualifications alongside work." },
+    { y: "Earlier", role: "Customer facing", kind: "Bank branches", text: "Three and a half years as the voice of the customer. It's where I learned what really goes wrong for people, and it still shapes how I design.", chips: [] as string[], work: [] as string[], soon: false },
+    { y: "Study", role: "BA (Hons) Music Business and Production, 2:1", kind: "University of Kent, Scholar", text: "Music Business at Belmont University, Nashville, USA. Dean's List, 3.87 GPA.", chips: ["Accessibility Champion (DAC)", "Lean Six Sigma Yellow Belt", "NN/g: AI and the Human Mind"], work: [] as string[], soon: false },
 ]
 const ALL = WORK.concat(OWN)
 
@@ -432,7 +432,7 @@ export default function MidnightTimeline(props) {
                                         <Icon d={IC.down} size={18} />
                                     </button>
                                 </div>
-                                <div className="mtl-rail" onMouseEnter={() => setDim(true)} onMouseLeave={() => setDim(false)}>
+                                {(yr as any).soon === false ? null : <div className="mtl-rail" onMouseEnter={() => setDim(true)} onMouseLeave={() => setDim(false)}>
                                     <div className="mtl-fold">
                                         <div>
                                             {n ? yr.work.map((id) => (
@@ -446,7 +446,7 @@ export default function MidnightTimeline(props) {
                                         </div>
                                     </div>
                                     <div className="mtl-sum mtl-glass mtl-rim">{n ? n + (n > 1 ? " projects" : " project") + " hidden" : "Nothing here yet"}</div>
-                                </div>
+                                </div>}
                             </div>
                         )
                     })}
