@@ -6,7 +6,7 @@ import { addPropertyControls, ControlType, RenderTarget } from "framer"
 // pascalstrasche.com's WebGL backdrop. Fixed behind the page. Static gradient on the
 // canvas, without WebGL, and for reduced motion (one frame only).
 
-const FS = "precision highp float;uniform vec2 R;uniform float T;\n  vec3 pm(vec3 x){return mod(((x*34.)+1.)*x,289.);}\n  float sn(vec2 v){const vec4 C=vec4(.211324865405187,.366025403784439,-.577350269189626,.024390243902439);\n   vec2 i=floor(v+dot(v,C.yy));vec2 x0=v-i+dot(i,C.xx);vec2 i1=(x0.x>x0.y)?vec2(1.,0.):vec2(0.,1.);\n   vec4 x12=x0.xyxy+C.xxzz;x12.xy-=i1;i=mod(i,289.);vec3 p=pm(pm(i.y+vec3(0.,i1.y,1.))+i.x+vec3(0.,i1.x,1.));\n   vec3 m=max(.5-vec3(dot(x0,x0),dot(x12.xy,x12.xy),dot(x12.zw,x12.zw)),0.);m=m*m;m=m*m;\n   vec3 x=2.*fract(p*C.www)-1.;vec3 h=abs(x)-.5;vec3 ox=floor(x+.5);vec3 a0=x-ox;m*=1.79284291400159-.85373472095314*(a0*a0+h*h);\n   vec3 g;g.x=a0.x*x0.x+h.x*x0.y;g.yz=a0.yz*x12.xz+h.yz*x12.yw;return 130.*dot(m,g);}\n  float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*sn(p);p*=2.03;a*=.5;}return s;}\n  float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n  void main(){vec2 uv=gl_FragCoord.xy/R;uv.y=1.-uv.y;vec2 p=vec2(uv.x,uv.y*R.y/R.x);float t=T*.06;\n   vec2 w=vec2(fbm(p*1.8+vec2(0.,t)),fbm(p*1.8+vec2(4.3,-t)));vec2 q=p+w*.09;\n   float band=sin((q.y*26.+fbm(q*3.+t)*3.))*.5+.5; band=smoothstep(.92,1.,band);\n   vec3 base=mix(vec3(.043,.075,.169),vec3(.07,.11,.23),smoothstep(1.,0.,uv.y));\n   float sky=exp(-pow(length((q-vec2(.82+.04*sin(t),.02))*vec2(1.,1.2)),2.)/(2.*.13*.13));\n   float blu=exp(-pow(length((q-vec2(.6+.05*cos(t*1.2),.0))*vec2(.8,1.3)),2.)/(2.*.09*.09));\n   float amb=exp(-pow(length((q-vec2(.08,.55+.03*sin(t)))*vec2(1.,.9)),2.)/(2.*.16*.16));\n   vec3 c=base+vec3(.36,.75,.87)*sky*.42+vec3(.30,.49,1.)*blu*.38+vec3(.85,.47,.02)*amb*.10;\n   c+=vec3(.55,.68,1.)*band*.035;\n   vec2 g=q*90.;vec2 cell=floor(g);float sp=hs(cell);float d=length(fract(g)-.5);\n   c+=vec3(.7,.8,1.)*step(.985,sp)*smoothstep(.35,0.,d)*(.18+.12*sin(T*.7+sp*40.))*(sky+blu+.25);\n   c+=(hs(gl_FragCoord.xy+fract(T))-.5)*.035;\n   gl_FragColor=vec4(c,1.);}"
+const FS = "precision highp float;uniform vec2 R;uniform float T;\n  vec3 pm(vec3 x){return mod(((x*34.)+1.)*x,289.);}\n  float sn(vec2 v){const vec4 C=vec4(.211324865405187,.366025403784439,-.577350269189626,.024390243902439);\n   vec2 i=floor(v+dot(v,C.yy));vec2 x0=v-i+dot(i,C.xx);vec2 i1=(x0.x>x0.y)?vec2(1.,0.):vec2(0.,1.);\n   vec4 x12=x0.xyxy+C.xxzz;x12.xy-=i1;i=mod(i,289.);vec3 p=pm(pm(i.y+vec3(0.,i1.y,1.))+i.x+vec3(0.,i1.x,1.));\n   vec3 m=max(.5-vec3(dot(x0,x0),dot(x12.xy,x12.xy),dot(x12.zw,x12.zw)),0.);m=m*m;m=m*m;\n   vec3 x=2.*fract(p*C.www)-1.;vec3 h=abs(x)-.5;vec3 ox=floor(x+.5);vec3 a0=x-ox;m*=1.79284291400159-.85373472095314*(a0*a0+h*h);\n   vec3 g;g.x=a0.x*x0.x+h.x*x0.y;g.yz=a0.yz*x12.xz+h.yz*x12.yw;return 130.*dot(m,g);}\n  float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*sn(p);p*=2.03;a*=.5;}return s;}\n  float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n  void main(){vec2 uv=gl_FragCoord.xy/R;uv.y=1.-uv.y;vec2 p=vec2(uv.x,uv.y*R.y/R.x);float t=T*.025;\n   vec2 w=vec2(fbm(p*1.8+vec2(0.,t)),fbm(p*1.8+vec2(4.3,-t)));vec2 q=p+w*.09;\n   float band=sin((q.y*26.+fbm(q*3.+t)*3.))*.5+.5; band=smoothstep(.92,1.,band);\n   vec3 base=mix(vec3(.043,.075,.169),vec3(.07,.11,.23),smoothstep(1.,0.,uv.y));\n   float sky=exp(-pow(length((q-vec2(.82+.04*sin(t),.02))*vec2(1.,1.2)),2.)/(2.*.13*.13));\n   float blu=exp(-pow(length((q-vec2(.6+.05*cos(t*1.2),.0))*vec2(.8,1.3)),2.)/(2.*.09*.09));\n   float amb=exp(-pow(length((q-vec2(.08,.55+.03*sin(t)))*vec2(1.,.9)),2.)/(2.*.16*.16));\n   vec3 c=base+vec3(.36,.75,.87)*sky*.42+vec3(.30,.49,1.)*blu*.38+vec3(.85,.47,.02)*amb*.10;\n   c+=vec3(.55,.68,1.)*band*.035;\n   vec2 g=q*90.;vec2 cell=floor(g);float sp=hs(cell);float d=length(fract(g)-.5);\n   c+=vec3(.7,.8,1.)*step(.985,sp)*smoothstep(.35,0.,d)*(.18+.12*sin(T*.25+sp*40.))*(sky+blu+.25);\n   \n   gl_FragColor=vec4(c,1.);}"
 
 const GRAIN = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E\")"
 
@@ -43,41 +43,85 @@ export default function Backdrop(props) {
         const uT = gl.getUniformLocation(pr, "T")
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
         const t0 = performance.now()
+        // Performance: draw at a third of screen resolution (it's soft noise, CSS scales it up),
+        // cap at ~20fps, and stop drawing entirely while the page is scrolling so the
+        // GPU is free for scrolling. Resumes 250ms after scrolling stops.
+        const SCALE = 0.34
+        const STEP = 1000 / 20
         let raf = 0
+        let last = 0
         let visible = true
-        const frame = () => {
-            const dpr = Math.min(window.devicePixelRatio || 1, 1.25)
-            const w = Math.round(window.innerWidth * dpr * 0.75)
-            const h = Math.round(window.innerHeight * dpr * 0.75)
+        let scrolling = false
+        let scrollTimer = 0
+        const draw = (now: number) => {
+            const w = Math.max(2, Math.round(window.innerWidth * SCALE))
+            const h = Math.max(2, Math.round(window.innerHeight * SCALE))
             if (canvas.width !== w || canvas.height !== h) {
                 canvas.width = w
                 canvas.height = h
                 gl.viewport(0, 0, w, h)
             }
             gl.uniform2f(uR, w, h)
-            gl.uniform1f(uT, (performance.now() - t0) / 1000 + 20)
+            gl.uniform1f(uT, (now - t0) / 1000 + 20)
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
             canvas.style.opacity = "1"
-            if (!reduce && visible) raf = requestAnimationFrame(frame)
+        }
+        const frame = (now: number) => {
+            raf = 0
+            if (!visible || scrolling) return
+            if (now - last >= STEP) {
+                last = now
+                draw(now)
+            }
+            if (!reduce) raf = requestAnimationFrame(frame)
+        }
+        const start = () => {
+            if (!raf && visible && !scrolling) raf = requestAnimationFrame(frame)
+        }
+        const stop = () => {
+            cancelAnimationFrame(raf)
+            raf = 0
+        }
+        const onScroll = () => {
+            scrolling = true
+            stop()
+            clearTimeout(scrollTimer)
+            scrollTimer = window.setTimeout(() => {
+                scrolling = false
+                if (!reduce) start()
+            }, 250)
         }
         const onVis = () => {
             visible = document.visibilityState === "visible"
-            cancelAnimationFrame(raf)
-            if (visible) raf = requestAnimationFrame(frame)
+            if (visible) start()
+            else stop()
+        }
+        const onResize = () => {
+            if (reduce) draw(performance.now())
         }
         document.addEventListener("visibilitychange", onVis)
-        raf = requestAnimationFrame(frame)
+        window.addEventListener("scroll", onScroll, { passive: true })
+        window.addEventListener("wheel", onScroll, { passive: true })
+        window.addEventListener("touchmove", onScroll, { passive: true })
+        window.addEventListener("resize", onResize)
+        draw(performance.now())
+        start()
         return () => {
-            cancelAnimationFrame(raf)
+            stop()
+            clearTimeout(scrollTimer)
             document.removeEventListener("visibilitychange", onVis)
+            window.removeEventListener("scroll", onScroll)
+            window.removeEventListener("wheel", onScroll)
+            window.removeEventListener("touchmove", onScroll)
+            window.removeEventListener("resize", onResize)
         }
     }, [])
 
-    const fixed: any = { position: isCanvas ? "absolute" : "fixed", inset: 0, width: "100%", height: isCanvas ? "100%" : "100vh", pointerEvents: "none" }
+    const fixed: any = { position: isCanvas ? "absolute" : "fixed", inset: 0, width: "100%", height: isCanvas ? "100%" : "100vh", pointerEvents: "none", transform: "translateZ(0)", willChange: "transform" }
     return (
         <div aria-hidden="true" style={{ ...props.style, position: "relative", width: "100%", height: "100%", background: FALLBACK, pointerEvents: "none" }}>
-            {isCanvas ? null : <canvas ref={ref} style={{ ...fixed, opacity: 0, transition: "opacity 1.2s ease", display: "block" }} />}
-            <div style={{ ...fixed, backgroundImage: GRAIN + ", repeating-linear-gradient(135deg, rgba(255,255,255,.035) 0 1px, transparent 1px 14px)", mixBlendMode: "overlay", opacity: props.grain }} />
+            {isCanvas ? null : <canvas ref={ref} style={{ ...fixed, imageRendering: "auto", opacity: 0, transition: "opacity 1.2s ease", display: "block" }} />}
+            <div style={{ ...fixed, backgroundImage: GRAIN + ", repeating-linear-gradient(135deg, rgba(255,255,255,.035) 0 1px, transparent 1px 14px)", opacity: props.grain * 0.32 }} />
             {props.css ? <style>{props.css}</style> : null}
         </div>
     )
