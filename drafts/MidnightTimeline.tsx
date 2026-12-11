@@ -232,6 +232,18 @@ const CSS = [
     /* reveal (Pascal-style: fade, rise and un-blur, staggered) */
     ".mtl-anim [data-rv]{opacity:0;filter:blur(8px);transform:translateY(34px);transition:opacity .8s ease,filter .9s ease,transform 1.1s var(--ease),height .7s var(--ease)}",
     ".mtl-anim [data-rv].in{opacity:1;filter:none;transform:none}",
+    /* mid widths (tablet / small laptop): three columns, personal projects move below as a row */
+    ".mtl.md .mtl-grid,.mtl.md .mtl-year{grid-template-columns:56px minmax(200px,.85fr) minmax(0,1.5fr)}",
+    ".mtl.md .mtl-heads>div:last-child{display:none}",
+    ".mtl.md .mtl-body{grid-column:1/4}",
+    ".mtl.md .mtl-ownc{display:none}",
+    ".mtl.md .mtl-ownhead{display:block;padding:40px 4px 14px}",
+    ".mtl.md .mtl-own{min-height:300px}",
+    ".mtl.md .mtl-strip .lab{position:relative;top:auto}",
+    ".mtl.md .mtl-exp b{padding-right:48px}",
+    ".mtl-row .mtl-anton{font-size:clamp(24px,2.3vw,30px);overflow-wrap:break-word}",
+    ".mtl-row .txt{max-width:min(82%,560px)}",
+    ".mtl.md .mtl-row .txt,.mtl.ph .mtl-row .txt{max-width:100%}",
     /* phone */
     ".mtl.ph .mtl-grid,.mtl.ph .mtl-year{display:block}",
     ".mtl.ph .mtl-heads{display:none}",
@@ -304,6 +316,7 @@ function Row(p: { w: Item; onOpen: (id: string) => void; phone: boolean; peek: (
 export default function MidnightTimeline(props) {
     const ref = useRef<HTMLDivElement>(null)
     const [phone, setPhone] = useState(false)
+    const [mid, setMid] = useState(false)
     const [shut, setShut] = useState<Record<string, boolean>>({})
     const [dim, setDim] = useState(false)
     const [open, setOpen] = useState(-1)
@@ -314,7 +327,7 @@ export default function MidnightTimeline(props) {
     const isCanvas = RenderTarget.current() === RenderTarget.canvas
     // hover preview (desktop mouse only)
     const [fine, setFine] = useState(false)
-    const [pk, setPk] = useState<{ id: string; on: boolean }>({ id: "", on: false })
+    const [pk, setPk] = useState<{ id: string; on: boolean; panel?: boolean }>({ id: "", on: false })
     const pkRef = useRef<HTMLDivElement>(null)
     const tagRef = useRef<HTMLDivElement>(null)
     const hov = useRef<HTMLElement | null>(null)
@@ -413,20 +426,25 @@ export default function MidnightTimeline(props) {
                 p.cx = p.lx = r.left + r.width * 0.5
                 p.cy = p.ly = r.top + r.height * 0.5
             }
-            setPk({ id, on: true })
+            setPk({ id, on: true, panel: WORK.some((w) => w.id === id) })
             requestAnimationFrame(target)
         } else {
             p.on = false
-            setPk((s) => ({ id: s.id, on: false }))
+            setPk((s) => ({ id: s.id, on: false, panel: s.panel }))
         }
     }
 
     useEffect(() => {
         const el = ref.current
         if (!el) return
-        const ro = new ResizeObserver(() => setPhone(el.clientWidth < 760))
+        const fit = () => {
+            const w = el.clientWidth
+            setPhone(w < 760)
+            setMid(w >= 760 && w < 1060)
+        }
+        const ro = new ResizeObserver(fit)
         ro.observe(el)
-        setPhone(el.clientWidth < 760)
+        fit()
         return () => ro.disconnect()
     }, [])
 
@@ -463,7 +481,7 @@ export default function MidnightTimeline(props) {
             io.disconnect()
             clearTimeout(safety)
         }
-    }, [phone])
+    }, [phone, mid])
 
     // modal
     useEffect(() => {
@@ -543,7 +561,7 @@ export default function MidnightTimeline(props) {
             ? createPortal(
                   <>
                   <div ref={tagRef} className={"mtl-tag" + (pk.on && pi ? " on" : "")} aria-hidden="true"><span>View case</span></div>
-                  {wide ? <div ref={pkRef} className={"mtl-peek" + (pk.on && pi ? " on" : "")} aria-hidden="true">
+                  {wide ? <div ref={pkRef} className={"mtl-peek" + (pk.on && pk.panel && pi ? " on" : "")} aria-hidden="true">
                       {pi ? (
                           <div className="pk-in">
                               <div className="pk-img" style={{ background: pi.c, ["--ink" as any]: pi.ink }}>
@@ -586,7 +604,7 @@ export default function MidnightTimeline(props) {
     )
 
     return (
-        <div ref={ref} className={"mtl" + (phone ? " ph" : "") + (dim ? " mtl-dim" : "")} style={props.style}>
+        <div ref={ref} className={"mtl" + (phone ? " ph" : mid ? " md" : "") + (dim ? " mtl-dim" : "")} style={props.style}>
             <style>{CSS}</style>
             <div className="mtl-grid mtl-heads">
                 <div />
@@ -635,14 +653,14 @@ export default function MidnightTimeline(props) {
                                     </div>
                                     <div className="mtl-sum">{n ? n + (n > 1 ? " projects" : " project") + " hidden" : "Nothing here yet"}</div>
                                 </div>}
-                                {phone ? null : strips(OWN.filter((o) => o.y === yr.y), true)}
+                                {phone || mid ? null : strips(OWN.filter((o) => o.y === yr.y), true)}
                             </div>
                         )
                     })}
                 </div>
 
             </div>
-            {phone ? (
+            {phone || mid ? (
                 <>
                     <div className="mtl-head mtl-ownhead">Personal projects</div>
                     {strips(OWN)}
