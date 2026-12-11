@@ -22,9 +22,9 @@
   function menuOpen(){ return !!document.querySelector(".mtmm.is-open") || document.documentElement.style.overflow === "hidden" }
   function apply(anim){
     if (!el) return;
-    // only touch the style when something changed, and always keep a 3D transform so the
-    // header stays on its own compositor layer (no re-layering flicker at the top)
-    var tr = anim && !reduce ? EASE : "none", tf = "translate3d(0," + (-off) + "px,0)";
+    // only touch the style when something changed, (will-change keeps the header
+    // on its own compositor layer)
+    var tr = anim && !reduce ? EASE : "none", tf = off > 0 ? "translate3d(0," + (-off) + "px,0)" : "";
     if (el.__mtT !== tf || el.__mtTr !== tr){
       if (el.__mtTr !== tr) el.style.transition = tr;
       el.style.transform = tf; el.__mtT = tf; el.__mtTr = tr;
