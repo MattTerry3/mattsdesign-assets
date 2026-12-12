@@ -1,0 +1,27 @@
+== mattsdesign.com
+subject=CN=mattsdesign.com
+issuer=C=AT, O=ZeroSSL GmbH, CN=ZeroSSL ECC DV SSL CA 2
+notBefore=Dec 10 00:00:00 2026 GMT
+notAfter=Mar 10 23:59:59 2027 GMT
+X509v3 Subject Alternative Name: 
+    DNS:mattsdesign.com
+https 200 -> 
+http 308 -> https://mattsdesign.com/
+== www.mattsdesign.com
+subject=CN=www.mattsdesign.com
+issuer=C=US, O=Google Trust Services, CN=WR1
+notBefore=Dec 10 08:54:27 2026 GMT
+notAfter=Mar 10 08:54:26 2027 GMT
+X509v3 Subject Alternative Name: 
+    DNS:www.mattsdesign.com
+https 308 -> https://mattsdesign.com/
+http 308 -> https://www.mattsdesign.com/
+== assets.mattsdesign.com
+subject=CN=assets.mattsdesign.com
+issuer=C=US, O=Let's Encrypt, CN=YR2
+notBefore=Dec 10 12:32:04 2026 GMT
+notAfter=Mar 10 12:32:03 2027 GMT
+X509v3 Subject Alternative Name: 
+    DNS:assets.mattsdesign.com
+https 200 -> 
+http 200 -> 
