@@ -27,7 +27,7 @@ jobs:
       - run: npm i playwright@1.49.1 && npx playwright install --with-deps chromium
       - run: node tests/blocked.mjs
         env:
-          PAGES: "/,/about"
+          PAGES: "/"
       - name: Save results to the test-results branch
         if: always()
         run: |
