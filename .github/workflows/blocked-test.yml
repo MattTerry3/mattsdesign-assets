@@ -4,6 +4,8 @@ on:
     branches: ["claude/**"]
     paths: ["tests/**", ".github/workflows/blocked-test.yml"]
   workflow_dispatch: {}
+permissions:
+  contents: write
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -26,6 +28,10 @@ jobs:
       - run: node tests/blocked.mjs
         env:
           PAGES: "/,/about"
-      - uses: actions/upload-artifact@v4
+      - name: Save results to the test-results branch
         if: always()
-        with: { name: shots, path: shots }
+        run: |
+          cd shots && for f in *.json; do echo "== $f"; head -c 6000 "$f"; echo; done
+          git init -q -b test-results && git add -A
+          git -c user.name=test-bot -c user.email=test-bot@users.noreply.github.com commit -qm "results $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/test-results
