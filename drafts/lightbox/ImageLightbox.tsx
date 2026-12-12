@@ -12,7 +12,7 @@ import { addPropertyControls, ControlType, RenderTarget } from "framer"
 
 // ImageLightbox core: plain DOM, no dependencies. Exported as installLightbox(opts) -> uninstall()
 // Behaviour only: finds content images inside `scope`, makes them open a zoomable full-screen viewer.
-function installLightbox(opts) {
+function installLightbox(opts: any): () => void {
     const o = Object.assign(
         {
             scope: "main",
@@ -27,8 +27,8 @@ function installLightbox(opts) {
         opts || {}
     )
     if (typeof window === "undefined" || typeof document === "undefined") return () => {}
-    const W = window
-    const D = document
+    const W: any = window
+    const D: any = document
     if (W.__mtLightbox) return () => {}
     W.__mtLightbox = true
 
@@ -36,7 +36,7 @@ function installLightbox(opts) {
     const MAX = 5
     const STEP = 1.5
     const ATTR = "data-mt-lb"
-    const EXCLUDE = "a, button, nav, header, footer, [role=button], [aria-hidden=true], [data-mt-lb-off], [data-framer-name*="nozoom"], .mtl-m, .mtl-peek, .mtlb"
+    const EXCLUDE = "a, button, nav, header, footer, [role=button], [aria-hidden=true], [data-mt-lb-off], [data-framer-name*='nozoom'], .mtl-m, .mtl-peek, .mtlb"
 
     // ---------- styles ----------
     const css = D.createElement("style")
