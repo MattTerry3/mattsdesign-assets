@@ -36,7 +36,7 @@ function installLightbox(opts: any): () => void {
     const MAX = 5
     const STEP = 1.5
     const ATTR = "data-mt-lb"
-    const EXCLUDE = "a, button, nav, header, footer, [role=button], [aria-hidden=true], [data-mt-lb-off], [data-framer-name*='nozoom'], .mtl-m, .mtl-peek, .mtlb"
+    const EXCLUDE = "a, button, nav, [role=button], [aria-hidden=true], [data-mt-lb-off], [data-framer-name*='nozoom'], .mtl-m, .mtl-peek, .mtlb"
 
     // ---------- styles ----------
     const css = D.createElement("style")
