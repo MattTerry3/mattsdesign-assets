@@ -50,7 +50,7 @@ void main(){
 const GRAIN = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E\")"
 
 type V3 = [number, number, number]
-type Tokens = { b0: V3; b1: V3; a1: V3; a2: V3; intensity: number; motion: number; pointer: number; spread: number; horizon: number; low: number; stars: boolean }
+type Tokens = { b0: V3; b1: V3; a1: V3; a2: V3; intensity: number; motion: number; pointer: number; spread: number; horizon: number; low: number; column: number; stars: boolean }
 
 const hex = (h: string): V3 => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255]
 const mix3 = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]
@@ -60,10 +60,10 @@ const css3 = (v: V3, a = 1) => `rgba(${Math.round(v[0] * 255)},${Math.round(v[1]
 const BASE_TOP = hex("#070B1A"), BASE_BOTTOM = hex("#0E1630")
 const CYAN = hex("#5BC0DE"), ELECTRIC = hex("#4D7CFF")
 const THEMES: Record<string, Tokens> = {
-    home: { b0: BASE_TOP, b1: BASE_BOTTOM, a1: CYAN, a2: ELECTRIC, intensity: 1, motion: 0.025, pointer: 1, spread: 1, horizon: 0, low: 0, stars: false },
-    about: { b0: BASE_TOP, b1: BASE_BOTTOM, a1: CYAN, a2: ELECTRIC, intensity: 0.85, motion: 0.025, pointer: 0, spread: 1.7, horizon: 1.4, low: 0, stars: true },
-    project: { b0: BASE_TOP, b1: BASE_BOTTOM, a1: CYAN, a2: ELECTRIC, intensity: 0.95, motion: 0.012, pointer: 0, spread: 1.3, horizon: 0, low: 1, stars: false },
-    reading: { b0: BASE_TOP, b1: BASE_BOTTOM, a1: CYAN, a2: ELECTRIC, intensity: 0.5, motion: 0, pointer: 0, spread: 1.3, horizon: 0, low: 0.8, stars: false },
+    home: { b0: BASE_TOP, b1: BASE_BOTTOM, a1: CYAN, a2: ELECTRIC, intensity: 1, motion: 0.025, pointer: 1, spread: 1, horizon: 0, low: 0, column: 0.16, stars: false },
+    about: { b0: BASE_TOP, b1: BASE_BOTTOM, a1: CYAN, a2: ELECTRIC, intensity: 0.85, motion: 0.025, pointer: 0, spread: 1.7, horizon: 1.4, low: 0, column: 0.16, stars: true },
+    project: { b0: BASE_TOP, b1: BASE_BOTTOM, a1: CYAN, a2: ELECTRIC, intensity: 0.75, motion: 0.01, pointer: 0, spread: 1.3, horizon: 0, low: 0.7, column: 0.5, stars: false },
+    reading: { b0: BASE_TOP, b1: BASE_BOTTOM, a1: CYAN, a2: ELECTRIC, intensity: 0.45, motion: 0, pointer: 0, spread: 1.3, horizon: 0, low: 0.6, column: 0.55, stars: false },
 }
 
 function parseColor(c: any): V3 | null {
@@ -127,7 +127,7 @@ const lerpT = (a: Tokens, b: Tokens, k: number): Tokens => ({
     b0: mix3(a.b0, b.b0, k), b1: mix3(a.b1, b.b1, k), a1: mix3(a.a1, b.a1, k), a2: mix3(a.a2, b.a2, k),
     intensity: a.intensity + (b.intensity - a.intensity) * k, motion: a.motion + (b.motion - a.motion) * k,
     pointer: a.pointer + (b.pointer - a.pointer) * k, spread: a.spread + (b.spread - a.spread) * k,
-    horizon: a.horizon + (b.horizon - a.horizon) * k, low: a.low + (b.low - a.low) * k, stars: b.stars,
+    horizon: a.horizon + (b.horizon - a.horizon) * k, low: a.low + (b.low - a.low) * k, column: a.column + (b.column - a.column) * k, stars: b.stars,
 })
 const easeIO = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
 const FADE = 800
@@ -191,7 +191,7 @@ function makeShared(first: Tokens): Shared | null {
         gl.uniform2f(u.P, s.pointer[0] * 0.08 * t.pointer, s.pointer[1] * 0.05 * t.pointer)
         // darker zone behind the centre content column (max ~1240px wide)
         const half = Math.min(620, W * 0.46) / W
-        gl.uniform3f(u.COL, 0.5, half, 0.16)
+        gl.uniform3f(u.COL, 0.5, half, t.column)
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
         if (!s.started) {
             s.started = true
