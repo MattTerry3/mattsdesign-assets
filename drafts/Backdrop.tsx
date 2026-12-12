@@ -17,7 +17,7 @@ import { addPropertyControls, ControlType, RenderTarget } from "framer"
 // study page), so they are edited in Framer, not in code.
 
 const FS = `precision highp float;
-uniform vec2 R;uniform float T;uniform vec3 B0,B1,A1,A2;uniform float I,SP,HZ;uniform vec2 P;uniform vec3 COL;uniform vec2 CAP;
+uniform vec2 R;uniform float T;uniform vec3 B0,B1,A1,A2;uniform float I,SP,HZ,LO;uniform vec2 P;uniform vec3 COL;uniform vec2 CAP;
 vec3 pm(vec3 x){return mod(((x*34.)+1.)*x,289.);}
 float sn(vec2 v){const vec4 C=vec4(.211324865405187,.366025403784439,-.577350269189626,.024390243902439);
  vec2 i=floor(v+dot(v,C.yy));vec2 x0=v-i+dot(i,C.xx);vec2 i1=(x0.x>x0.y)?vec2(1.,0.):vec2(0.,1.);
@@ -38,6 +38,8 @@ void main(){
  vec2 m2=vec2(.24+.06*cos(t*.7),.02*asp+.04*sin(t*.6));
  float h1=haze(q,m1,.2*SP,t,0.);float h2=haze(q,m2,.15*SP,t*1.35,7.3);
  c+=(A1*h1*.5+A2*h2*.36)*I;
+ vec2 m3=vec2(.18+.05*sin(t*.5),.78*asp+.04*cos(t*.45));float h3=haze(q,m3,.26*SP,t*.8,3.1);
+ c+=mix(A2,A1,.35)*h3*.34*I*LO;
  float hz=exp(-pow((1.-uv.y)/.2,2.));c+=mix(A1,A2,.5)*hz*HZ*.16*(.7+.3*fbm(vec2(uv.x*3.+t,0.)));
  float v=1.-smoothstep(.3,1.05,length((uv-.5)*vec2(1.15,1.)));c*=mix(.75,1.,v);
  float px=gl_FragCoord.x/R.x;float cd=exp(-pow(abs(px-COL.x)/max(COL.y,.01),4.));c*=1.-COL.z*cd;
@@ -48,7 +50,7 @@ void main(){
 const GRAIN = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E\")"
 
 type V3 = [number, number, number]
-type Tokens = { b0: V3; b1: V3; a1: V3; a2: V3; intensity: number; motion: number; pointer: number; spread: number; horizon: number; stars: boolean }
+type Tokens = { b0: V3; b1: V3; a1: V3; a2: V3; intensity: number; motion: number; pointer: number; spread: number; horizon: number; low: number; stars: boolean }
 
 const hex = (h: string): V3 => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255]
 const mix3 = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]
@@ -58,10 +60,10 @@ const css3 = (v: V3, a = 1) => `rgba(${Math.round(v[0] * 255)},${Math.round(v[1]
 const BASE_TOP = hex("#070B1A"), BASE_BOTTOM = hex("#0E1630")
 const CYAN = hex("#5BC0DE"), ELECTRIC = hex("#4D7CFF")
 const THEMES: Record<string, Tokens> = {
-    home: { b0: BASE_TOP, b1: BASE_BOTTOM, a1: CYAN, a2: ELECTRIC, intensity: 1, motion: 0.025, pointer: 1, spread: 1, horizon: 0, stars: false },
-    about: { b0: BASE_TOP, b1: BASE_BOTTOM, a1: CYAN, a2: ELECTRIC, intensity: 0.8, motion: 0.025, pointer: 0, spread: 1.7, horizon: 1, stars: true },
-    project: { b0: BASE_TOP, b1: BASE_BOTTOM, a1: CYAN, a2: ELECTRIC, intensity: 0.5, motion: 0.01, pointer: 0, spread: 1.15, horizon: 0, stars: false },
-    reading: { b0: BASE_TOP, b1: BASE_BOTTOM, a1: CYAN, a2: ELECTRIC, intensity: 0.2, motion: 0, pointer: 0, spread: 1.2, horizon: 0, stars: false },
+    home: { b0: BASE_TOP, b1: BASE_BOTTOM, a1: CYAN, a2: ELECTRIC, intensity: 1, motion: 0.025, pointer: 1, spread: 1, horizon: 0, low: 0, stars: false },
+    about: { b0: BASE_TOP, b1: BASE_BOTTOM, a1: CYAN, a2: ELECTRIC, intensity: 0.85, motion: 0.025, pointer: 0, spread: 1.7, horizon: 1.4, low: 0, stars: true },
+    project: { b0: BASE_TOP, b1: BASE_BOTTOM, a1: CYAN, a2: ELECTRIC, intensity: 0.95, motion: 0.012, pointer: 0, spread: 1.3, horizon: 0, low: 1, stars: false },
+    reading: { b0: BASE_TOP, b1: BASE_BOTTOM, a1: CYAN, a2: ELECTRIC, intensity: 0.5, motion: 0, pointer: 0, spread: 1.3, horizon: 0, low: 0.8, stars: false },
 }
 
 function parseColor(c: any): V3 | null {
@@ -125,7 +127,7 @@ const lerpT = (a: Tokens, b: Tokens, k: number): Tokens => ({
     b0: mix3(a.b0, b.b0, k), b1: mix3(a.b1, b.b1, k), a1: mix3(a.a1, b.a1, k), a2: mix3(a.a2, b.a2, k),
     intensity: a.intensity + (b.intensity - a.intensity) * k, motion: a.motion + (b.motion - a.motion) * k,
     pointer: a.pointer + (b.pointer - a.pointer) * k, spread: a.spread + (b.spread - a.spread) * k,
-    horizon: a.horizon + (b.horizon - a.horizon) * k, stars: b.stars,
+    horizon: a.horizon + (b.horizon - a.horizon) * k, low: a.low + (b.low - a.low) * k, stars: b.stars,
 })
 const easeIO = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
 const FADE = 800
@@ -155,7 +157,7 @@ function makeShared(first: Tokens): Shared | null {
     gl.enableVertexAttribArray(la)
     gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0)
     const u: any = {}
-    ;["R", "T", "B0", "B1", "A1", "A2", "I", "SP", "HZ", "P", "COL", "CAP"].forEach((n) => (u[n] = gl.getUniformLocation(pr, n)))
+    ;["R", "T", "B0", "B1", "A1", "A2", "I", "SP", "HZ", "LO", "P", "COL", "CAP"].forEach((n) => (u[n] = gl.getUniformLocation(pr, n)))
     gl.uniform2f(u.CAP, 0.05, 0.06)
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const desktop = window.matchMedia("(pointer: fine) and (min-width: 1024px)").matches
@@ -185,6 +187,7 @@ function makeShared(first: Tokens): Shared | null {
         gl.uniform1f(u.I, t.intensity)
         gl.uniform1f(u.SP, t.spread)
         gl.uniform1f(u.HZ, t.horizon)
+        gl.uniform1f(u.LO, t.low)
         gl.uniform2f(u.P, s.pointer[0] * 0.08 * t.pointer, s.pointer[1] * 0.05 * t.pointer)
         // darker zone behind the centre content column (max ~1240px wide)
         const half = Math.min(620, W * 0.46) / W
@@ -256,9 +259,10 @@ function setTheme(t: Tokens) {
 }
 
 // ---------------- stars (About): up to 20 tiny static faint points, never behind text ----------------
-const STAR_CSS = `.mtbd-star{position:absolute;border-radius:50%;background:#EAF2FF;box-shadow:0 0 4px 1px rgba(200,220,255,.3);pointer-events:none;opacity:0;transition:opacity .6s ease;transform:translate(-50%,-50%)}
-.mtbd-star.on{opacity:var(--a)}
-.mtbd-scrolling .mtbd-star{opacity:0;transition:opacity .15s ease}
+const STAR_CSS = `.mtbd-star{position:absolute;border-radius:50%;background:#F4F8FF;box-shadow:0 0 6px 1px rgba(190,215,255,.55);pointer-events:none;opacity:0;transition:opacity .6s ease;transform:translate(-50%,-50%)}
+.mtbd-star.on{opacity:var(--a);animation:mtbdTw var(--d) ease-in-out infinite alternate}
+@keyframes mtbdTw{from{opacity:var(--a)}to{opacity:calc(var(--a) * .45)}}
+@media (prefers-reduced-motion: reduce){.mtbd-star.on{animation:none}}
 .mtbd-grain{position:absolute;left:-50%;top:-50%;width:200%;height:200%;pointer-events:none;background-image:${GRAIN};background-size:240px 240px;animation:mtbdGrain 1s steps(6) infinite;will-change:transform}
 @keyframes mtbdGrain{0%{transform:translate3d(0,0,0)}20%{transform:translate3d(-37px,21px,0)}40%{transform:translate3d(18px,-44px,0)}60%{transform:translate3d(-12px,33px,0)}80%{transform:translate3d(41px,9px,0)}100%{transform:translate3d(0,0,0)}}
 @media (prefers-reduced-motion: reduce){.mtbd-grain{animation:none}}`
@@ -306,13 +310,15 @@ function Stars({ host }: { host: React.RefObject<HTMLDivElement> }) {
         if (!box || !h) return
         const r = rand(20261212)
         const stars: HTMLDivElement[] = []
-        for (let i = 0; i < 20; i++) {
+        for (let i = 0; i < 42; i++) {
             const d = document.createElement("div")
             d.className = "mtbd-star"
             d.style.left = (3 + r() * 94).toFixed(2) + "%"
             d.style.top = (Math.pow(r(), 1.3) * 76 + 3).toFixed(2) + "%"
-            d.style.setProperty("--a", (0.25 + r() * 0.3).toFixed(2))
-            const sz = r() < 0.25 ? 2.4 : 1.6
+            d.style.setProperty("--a", (0.55 + r() * 0.4).toFixed(2))
+            d.style.setProperty("--d", (2.4 + r() * 3.5).toFixed(2) + "s")
+            const k = r()
+            const sz = k < 0.15 ? 3.2 : k < 0.5 ? 2.2 : 1.6
             d.style.width = d.style.height = sz + "px"
             box.appendChild(d)
             stars.push(d)
@@ -324,12 +330,11 @@ function Stars({ host }: { host: React.RefObject<HTMLDivElement> }) {
                 const b = s.getBoundingClientRect()
                 const cx = b.left + b.width / 2, cy = b.top + b.height / 2
                 // the star and a 10px margin around it must be clear of content
-                const bad = [[0, 0], [10, 0], [-10, 0], [0, 10], [0, -10]].some(([dx, dy]) => blocked(cx + dx, cy + dy, h))
+                const bad = [[0, 0], [7, 0], [-7, 0], [0, 7], [0, -7]].some(([dx, dy]) => blocked(cx + dx, cy + dy, h))
                 s.classList.toggle("on", !bad)
             }
         }
         const onScroll = () => {
-            box.classList.add("mtbd-scrolling")
             clearTimeout(tm)
             tm = setTimeout(check, 180)
         }
