@@ -161,10 +161,10 @@ function installLightbox(opts: any): () => void {
     }
 
     // ---------- viewer ----------
-    let ui = null
-    let list = []
+    let ui: any = null
+    let list: any[] = []
     let idx = 0
-    let opener = null
+    let opener: any = null
     let prevOverflow = ""
     let s = 1, tx = 0, ty = 0
     let hintTimer = 0
@@ -286,11 +286,11 @@ function installLightbox(opts: any): () => void {
     }
 
     const focusables = () =>
-        Array.from(ui.root.querySelectorAll("button")).filter((b) => !b.disabled && b.offsetParent !== null)
+        Array.from<any>(ui.root.querySelectorAll("button")).filter((b) => !b.disabled && b.offsetParent !== null)
 
     const open = (img) => {
         const root = scopeEl()
-        list = Array.from((root || D).querySelectorAll(`img[${ATTR}]`)).filter((n) => n.isConnected && n.getBoundingClientRect().width > 0)
+        list = Array.from<any>((root || D).querySelectorAll(`img[${ATTR}]`)).filter((n) => n.isConnected && n.getBoundingClientRect().width > 0)
         if (!list.length) list = [img]
         const start = Math.max(0, list.indexOf(img))
         opener = img
@@ -335,7 +335,7 @@ function installLightbox(opts: any): () => void {
 
     // ---------- pointer: drag, pinch, double tap, swipe ----------
     const pts = new Map()
-    let g = null // gesture state
+    let g: any = null // gesture state
     let lastTap = { t: 0, x: 0, y: 0 }
 
     const onDown = (e) => {
@@ -346,7 +346,7 @@ function installLightbox(opts: any): () => void {
         if (pts.size === 1) {
             g = { type: "one", x0: e.clientX, y0: e.clientY, tx0: tx, ty0: ty, moved: 0, onImg: e.target === ui.img, t0: Date.now() }
         } else if (pts.size === 2) {
-            const [a, b] = Array.from(pts.values())
+            const [a, b] = Array.from<any>(pts.values())
             g = { type: "pinch", d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, s0: s, moved: 99 }
         }
     }
@@ -354,7 +354,7 @@ function installLightbox(opts: any): () => void {
         if (!ui || !pts.has(e.pointerId) || !g) return
         pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
         if (g.type === "pinch" && pts.size >= 2) {
-            const [a, b] = Array.from(pts.values())
+            const [a, b] = Array.from<any>(pts.values())
             const d = Math.hypot(a.x - b.x, a.y - b.y)
             ui.root.classList.add("is-dragging")
             zoomAt(g.s0 * (d / g.d0), (a.x + b.x) / 2, (a.y + b.y) / 2, false)
@@ -381,7 +381,7 @@ function installLightbox(opts: any): () => void {
         if (!g) return
         if (g.type === "pinch") {
             if (pts.size === 1) {
-                const [p] = Array.from(pts.values())
+                const [p] = Array.from<any>(pts.values())
                 g = { type: "one", x0: p.x, y0: p.y, tx0: tx, ty0: ty, moved: 99, onImg: false, t0: 0 }
             } else g = null
             if (s < 1.02) reset(true)
