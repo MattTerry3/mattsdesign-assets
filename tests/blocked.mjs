@@ -7,6 +7,7 @@ const browser = await chromium.launch();
 for (const mode of ["blocked", "normal"]) {
   for (const p of pages) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await ctx.addInitScript(() => { try { Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }) } catch (e) {} });
     const page = await ctx.newPage();
     const log = [];
     page.on("console", m => log.push(`[${m.type()}] ${m.text()}`));
