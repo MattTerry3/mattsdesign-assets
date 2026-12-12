@@ -22,9 +22,9 @@ function css(p: any) {
 .mti-logo svg{position:absolute;left:4%;right:4%;bottom:-14px;width:92%;height:18px}
 .mti-logo path{stroke-dasharray:130;stroke-dashoffset:130;animation:mtiDraw .8s .35s cubic-bezier(.22,1,.36,1) forwards}
 .mti-sub{margin-top:14px;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${p.slate};animation:mtiFade .6s .25s ease both}
-.mti-line{position:relative;width:min(280px,64vw);height:2px;margin-top:26px;border-radius:2px;background:${rgbaOf(p.ink, 0.12)};animation:mtiFade .6s .35s ease both}
-.mti-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:2px;transition:width ${p.min}s cubic-bezier(.3,.7,.2,1);background:linear-gradient(90deg,${rgbaOf(L, 0)},${rgbaOf(L, 0.85)} 35%,${L});box-shadow:0 0 6px ${rgbaOf(L, 0.9)},0 0 16px ${rgbaOf(L, 0.55)},0 0 34px ${rgbaOf(L, 0.3)}}
-.mti-fill:after{content:"";position:absolute;right:-5px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:radial-gradient(circle,#fff 0,${L} 35%,${rgbaOf(L, 0)} 72%);box-shadow:0 0 14px 3px ${rgbaOf(L, 0.7)}}
+.mti-line{position:relative;width:min(340px,70vw);height:3px;margin-top:30px;border-radius:3px;background:${rgbaOf(p.ink, 0.12)};animation:mtiFade .6s .35s ease both}
+.mti-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:2px;transition:width ${p.min}s cubic-bezier(.3,.7,.2,1);background:linear-gradient(90deg,${rgbaOf(L, 0)},${rgbaOf(L, 0.85)} 35%,${L});box-shadow:0 0 8px ${rgbaOf(L, 0.95)},0 0 22px ${rgbaOf(L, 0.65)},0 0 48px ${rgbaOf(L, 0.35)}}
+.mti-fill:after{content:"";position:absolute;right:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:radial-gradient(circle,#fff 0,${L} 35%,${rgbaOf(L, 0)} 72%);box-shadow:0 0 14px 3px ${rgbaOf(L, 0.7)}}
 .mti-line:before{content:"";position:absolute;inset:-1px 0;border-radius:2px;background:linear-gradient(90deg,transparent,${rgbaOf(L, 0.55)},transparent);background-size:40% 100%;background-repeat:no-repeat;animation:mtiSweep 1.7s cubic-bezier(.45,0,.55,1) infinite;opacity:.8}
 .mti.go .mti-fill{width:84%}
 .mti.out .mti-fill{width:100%;box-shadow:0 0 10px ${L},0 0 28px ${rgbaOf(L, 0.8)},0 0 60px ${rgbaOf(L, 0.45)};transition:width .4s cubic-bezier(.22,1,.36,1),box-shadow .3s ease .25s}
