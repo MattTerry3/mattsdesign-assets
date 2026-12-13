@@ -1,0 +1,213 @@
+
+// ---------------- PAPER look (13 Dec): clean white page with a very subtle liquid distortion ----------------
+// Colours come from the instance controls, which are bound to the Framer colour styles
+// (Surface/Background, Surface/Texture, and the project accent / Accent/Sky), so nothing is hardcoded here.
+const PFS = `precision highp float;
+uniform vec2 R;uniform float T;uniform vec3 BG,TX,TI;uniform float AMT,TA;uniform vec2 P;
+vec3 pm(vec3 x){return mod(((x*34.)+1.)*x,289.);}
+float sn(vec2 v){const vec4 C=vec4(.211324865405187,.366025403784439,-.577350269189626,.024390243902439);
+ vec2 i=floor(v+dot(v,C.yy));vec2 x0=v-i+dot(i,C.xx);vec2 i1=(x0.x>x0.y)?vec2(1.,0.):vec2(0.,1.);
+ vec4 x12=x0.xyxy+C.xxzz;x12.xy-=i1;i=mod(i,289.);vec3 p=pm(pm(i.y+vec3(0.,i1.y,1.))+i.x+vec3(0.,i1.x,1.));
+ vec3 m=max(.5-vec3(dot(x0,x0),dot(x12.xy,x12.xy),dot(x12.zw,x12.zw)),0.);m=m*m;m=m*m;
+ vec3 x=2.*fract(p*C.www)-1.;vec3 h=abs(x)-.5;vec3 ox=floor(x+.5);vec3 a0=x-ox;m*=1.79284291400159-.85373472095314*(a0*a0+h*h);
+ vec3 g;g.x=a0.x*x0.x+h.x*x0.y;g.yz=a0.yz*x12.xz+h.yz*x12.yw;return 130.*dot(m,g);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*sn(p);p*=2.03;a*=.5;}return s;}
+float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){
+ vec2 uv=gl_FragCoord.xy/R;uv.y=1.-uv.y;float asp=R.y/R.x;vec2 p=vec2(uv.x,uv.y*asp);float t=T;
+ vec2 w=vec2(fbm(p*1.2+vec2(0.,t)),fbm(p*1.2+vec2(5.2,-t*1.2)));
+ vec2 q=p+w*.42+P;
+ float n=fbm(q*2.2+vec2(t*.5,-t*.3));
+ float ridge=pow(1.-abs(n),7.);
+ float shade=smoothstep(-.6,.8,n);
+ vec3 c=mix(BG,TX,AMT*(shade*.5+ridge*.5));
+ vec2 d=(uv-vec2(.88,.02))*vec2(1.,1.25);float hz=exp(-dot(d,d)/.16);
+ c=mix(c,TI,TA*hz*(.55+.45*shade));
+ c+=(hs(gl_FragCoord.xy+fract(T*7.)*91.)-.5)*(1.5/255.);
+ gl_FragColor=vec4(c,1.);}`
+
+const GRAIN_DARK = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E\")"
+
+type PT = { bg: V3; tx: V3; ti: V3; amt: number; ta: number; motion: number; pointer: number }
+const PAPER_THEMES: Record<string, { amt: number; ta: number; motion: number; pointer: number }> = {
+    home: { amt: 0.05, ta: 0.07, motion: 0.02, pointer: 1 },
+    about: { amt: 0.05, ta: 0.07, motion: 0.02, pointer: 0 },
+    project: { amt: 0.045, ta: 0.08, motion: 0.012, pointer: 0 },
+    reading: { amt: 0.03, ta: 0.05, motion: 0, pointer: 0 },
+}
+// resolves any CSS colour (including var(--token-...)) to rgb using the browser
+function resolveColour(c: any, fallback: V3): V3 {
+    if (!c || typeof c !== "string" || typeof document === "undefined") return fallback
+    const direct = parseColor(c)
+    if (direct && !/var\(/.test(c)) return direct
+    const el = document.createElement("span")
+    el.style.color = c
+    el.style.display = "none"
+    document.body.appendChild(el)
+    const out = parseColor(getComputedStyle(el).color)
+    el.remove()
+    return out || direct || fallback
+}
+function paperTokens(props: any): PT {
+    const reading = props.theme === "reading" || (props.theme === "project" && props.reading === true)
+    const base = PAPER_THEMES[reading ? "reading" : props.theme] || PAPER_THEMES.home
+    const isProject = props.theme === "project" || props.theme === "reading"
+    const bg = resolveColour(props.paper, [1, 1, 1])
+    return {
+        bg,
+        tx: resolveColour(props.texture, [0.04, 0.07, 0.17]),
+        ti: resolveColour(isProject ? props.accent1 || props.tint : props.tint, bg),
+        amt: base.amt * (props.distortion ?? 1),
+        ta: base.ta,
+        motion: base.motion,
+        pointer: base.pointer,
+    }
+}
+type PShared = { canvas: HTMLCanvasElement; from: PT; to: PT; cur: PT; fadeStart: number; raf: number; last: number; clock: number; pointer: [number, number]; pTarget: [number, number]; visible: boolean; started: boolean; kick: () => void }
+let PS: PShared | null = null
+const lerpP = (a: PT, b: PT, k: number): PT => ({
+    bg: mix3(a.bg, b.bg, k), tx: mix3(a.tx, b.tx, k), ti: mix3(a.ti, b.ti, k),
+    amt: a.amt + (b.amt - a.amt) * k, ta: a.ta + (b.ta - a.ta) * k, motion: a.motion + (b.motion - a.motion) * k, pointer: a.pointer + (b.pointer - a.pointer) * k,
+})
+function makePaper(first: PT): PShared | null {
+    const canvas = document.createElement("canvas")
+    canvas.setAttribute("aria-hidden", "true")
+    canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0;transition:opacity 1s ease"
+    const gl = canvas.getContext("webgl", { alpha: false, antialias: false }) as WebGLRenderingContext | null
+    if (!gl) return null
+    const sh = (t: number, s: string) => {
+        const o = gl.createShader(t) as WebGLShader
+        gl.shaderSource(o, s)
+        gl.compileShader(o)
+        return o
+    }
+    const pr = gl.createProgram() as WebGLProgram
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"))
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, PFS))
+    gl.linkProgram(pr)
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null
+    gl.useProgram(pr)
+    const b = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, b)
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
+    const la = gl.getAttribLocation(pr, "a")
+    gl.enableVertexAttribArray(la)
+    gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0)
+    const u: any = {}
+    ;["R", "T", "BG", "TX", "TI", "AMT", "TA", "P"].forEach((n) => (u[n] = gl.getUniformLocation(pr, n)))
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const desktop = window.matchMedia("(pointer: fine) and (min-width: 1024px)").matches
+    const SCALE = 0.34
+    const STEP = 1000 / (desktop ? 30 : 15)
+    const s: PShared = { canvas, from: first, to: first, cur: first, fadeStart: -1, raf: 0, last: 0, clock: 0.5, pointer: [0, 0], pTarget: [0, 0], visible: true, started: false, kick: () => {} }
+    const draw = () => {
+        const W = document.documentElement.clientWidth
+        const w = Math.max(2, Math.round(W * SCALE))
+        const h = Math.max(2, Math.round(window.innerHeight * SCALE))
+        if (canvas.width !== w || canvas.height !== h) {
+            canvas.width = w
+            canvas.height = h
+            gl.viewport(0, 0, w, h)
+        }
+        const t = s.cur
+        gl.uniform2f(u.R, w, h)
+        gl.uniform1f(u.T, s.clock)
+        gl.uniform3fv(u.BG, t.bg)
+        gl.uniform3fv(u.TX, t.tx)
+        gl.uniform3fv(u.TI, t.ti)
+        gl.uniform1f(u.AMT, t.amt)
+        gl.uniform1f(u.TA, t.ta)
+        gl.uniform2f(u.P, s.pointer[0] * 0.05 * t.pointer, s.pointer[1] * 0.03 * t.pointer)
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+        if (!s.started) {
+            s.started = true
+            requestAnimationFrame(() => (canvas.style.opacity = "1"))
+        }
+    }
+    const frame = (now: number) => {
+        s.raf = 0
+        if (!s.visible) return
+        const fading = s.fadeStart >= 0
+        if (now - s.last >= STEP || fading) {
+            const dt = s.last ? Math.min(0.1, (now - s.last) / 1000) : 0
+            s.last = now
+            if (fading) {
+                const k = Math.min(1, (now - s.fadeStart) / FADE)
+                s.cur = lerpP(s.from, s.to, easeIO(k))
+                if (k >= 1) s.fadeStart = -1
+            }
+            s.clock += dt * (reduce ? 0 : s.cur.motion)
+            s.pointer[0] += (s.pTarget[0] - s.pointer[0]) * 0.06
+            s.pointer[1] += (s.pTarget[1] - s.pointer[1]) * 0.06
+            draw()
+        }
+        const pointerMoving = s.cur.pointer > 0.01 && Math.abs(s.pTarget[0] - s.pointer[0]) + Math.abs(s.pTarget[1] - s.pointer[1]) > 0.002
+        if (s.fadeStart >= 0 || pointerMoving || (!reduce && s.cur.motion > 0)) s.raf = requestAnimationFrame(frame)
+    }
+    s.kick = () => {
+        if (!s.raf && s.visible) {
+            s.last = 0
+            s.raf = requestAnimationFrame(frame)
+        }
+    }
+    document.addEventListener("visibilitychange", () => {
+        s.visible = document.visibilityState === "visible"
+        if (s.visible) s.kick()
+        else {
+            cancelAnimationFrame(s.raf)
+            s.raf = 0
+        }
+    })
+    window.addEventListener("resize", () => draw())
+    if (desktop && !reduce) {
+        window.addEventListener("pointermove", (e) => {
+            s.pTarget = [e.clientX / window.innerWidth - 0.5, e.clientY / window.innerHeight - 0.5]
+            if (s.cur.pointer > 0.01) s.kick()
+        }, { passive: true })
+    }
+    draw()
+    return s
+}
+function setPaper(t: PT) {
+    if (!PS) return
+    if (JSON.stringify(PS.to) === JSON.stringify(t)) return
+    PS.from = PS.cur
+    PS.to = t
+    PS.fadeStart = performance.now()
+    PS.kick()
+}
+function PaperBackdrop(props: any) {
+    const host = useRef<HTMLDivElement>(null)
+    const isCanvas = RenderTarget.current() === RenderTarget.canvas
+    const key = [props.theme, props.reading, props.paper, props.texture, props.tint, props.accent1, props.distortion].join("|")
+    useEffect(() => {
+        if (isCanvas || !host.current) return
+        let cancelled = false
+        const adopt = () => {
+            if (cancelled || !host.current) return
+            const t = paperTokens(props)
+            if (!PS) {
+                PS = makePaper(t)
+                if (!PS) return
+            } else setPaper(t)
+            if (PS.canvas.parentElement !== host.current) host.current.insertBefore(PS.canvas, host.current.firstChild)
+            PS.kick()
+        }
+        let tm: any = 0
+        if (PS) adopt()
+        else tm = setTimeout(adopt, 120)
+        return () => {
+            cancelled = true
+            clearTimeout(tm)
+        }
+    }, [key])
+    const fixed: any = { position: isCanvas ? "absolute" : "fixed", inset: 0, width: "100%", height: isCanvas ? "100%" : "100vh", pointerEvents: "none" }
+    return (
+        <div aria-hidden="true" style={{ ...props.style, position: "relative", width: "100%", height: "100%", pointerEvents: "none" }}>
+            <div ref={host} style={{ ...fixed, background: props.paper || "#FFFFFF", overflow: "hidden", transform: "translateZ(0)" }}>
+                <div style={{ position: "absolute", inset: 0, pointerEvents: "none", backgroundImage: GRAIN_DARK, backgroundSize: "220px 220px", opacity: 0.045 * (props.grain ?? 1) }} />
+            </div>
+            {props.css ? <style>{props.css}</style> : null}
+        </div>
+    )
+}
