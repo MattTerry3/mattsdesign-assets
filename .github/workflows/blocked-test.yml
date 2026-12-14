@@ -2,7 +2,7 @@ name: Test site as a blocked work network
 on:
   push:
     branches: ["claude/**"]
-    paths: ["tests/**", ".github/workflows/blocked-test.yml"]
+    paths: ["tests/**", "scripts/fullcopy.py", ".github/workflows/blocked-test.yml"]
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -11,31 +11,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: DNS checks
-        run: mkdir -p shots && bash tests/dns.sh | tee shots/dns.txt
-      - name: Check security certificates
-        run: |
-          mkdir -p shots
-          for h in mattsdesign.com www.mattsdesign.com assets.mattsdesign.com; do
-            echo "== $h" >> shots/certs.txt
-            echo | timeout 20 openssl s_client -connect $h:443 -servername $h 2>&1 | openssl x509 -noout -subject -issuer -dates -ext subjectAltName >> shots/certs.txt 2>&1 || echo "no cert" >> shots/certs.txt
-            curl -sS -o /dev/null -w "https %{http_code} -> %{redirect_url}\n" https://$h/ >> shots/certs.txt 2>&1 || echo "https failed" >> shots/certs.txt
-            curl -sS -o /dev/null -w "http %{http_code} -> %{redirect_url}\n" http://$h/ >> shots/certs.txt 2>&1 || true
-          done
-          curl -s https://mattsdesign.com/ | grep -oE 'http://[^"'"'"' )<>]+' | sort -u | head -50 > shots/http-links.txt || true
-          cat shots/certs.txt shots/http-links.txt
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Build the full copy for a local test address
+        run: python scripts/fullcopy.py && ls copy | head -30 && du -sh copy
+        env: { BASE: "http://127.0.0.1:8123", OUT: copy }
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - if: false
-        run: npm i playwright@1.49.1 && npx playwright install --with-deps chromium
-      - if: false
-        run: node tests/blocked.mjs
-        env:
-          PAGES: "/"
+      - run: npm i playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Open the copy with mattsdesign.com and Framer blocked
+        run: |
+          python tests/serve.py copy 8123 &
+          sleep 2
+          node tests/copy.mjs
+        env: { BASE: "http://127.0.0.1:8123" }
       - name: Save results to the test-results branch
         if: always()
         run: |
-          cd shots && for f in *.json; do echo "== $f"; head -c 6000 "$f"; echo; done
+          mkdir -p shots && cd shots
           git init -q -b test-results && git add -A
           git -c user.name=test-bot -c user.email=test-bot@users.noreply.github.com commit -qm "results $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/test-results
