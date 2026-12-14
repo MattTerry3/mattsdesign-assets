@@ -1,0 +1,37 @@
+== mattsdesign.com
+depth=2 C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication Root E46
+depth=1 C=AT, O=ZeroSSL GmbH, CN=ZeroSSL ECC DV SSL CA 2
+depth=0 CN=mattsdesign.com
+Verify return code: 0 (ok)
+    Verify return code: 0 (ok)
+subject=CN=mattsdesign.com
+issuer=C=AT, O=ZeroSSL GmbH, CN=ZeroSSL ECC DV SSL CA 2
+notBefore=Dec 10 00:00:00 2026 GMT
+notAfter=Mar 10 23:59:59 2027 GMT
+HTTP/2 200 
+strict-transport-security: max-age=31536000
+== www.mattsdesign.com
+depth=2 C=US, O=Google Trust Services LLC, CN=GTS Root R1
+depth=1 C=US, O=Google Trust Services, CN=WR1
+depth=0 CN=www.mattsdesign.com
+Verify return code: 0 (ok)
+    Verify return code: 0 (ok)
+subject=CN=www.mattsdesign.com
+issuer=C=US, O=Google Trust Services, CN=WR1
+notBefore=Dec 10 08:54:27 2026 GMT
+notAfter=Mar 10 08:54:26 2027 GMT
+HTTP/2 308 
+location: https://mattsdesign.com/
+strict-transport-security: max-age=31536000
+== assets.mattsdesign.com
+depth=3 C=US, O=Internet Security Research Group, CN=ISRG Root X1
+depth=2 C=US, O=ISRG, CN=Root YR
+depth=1 C=US, O=Let's Encrypt, CN=YR2
+depth=0 CN=assets.mattsdesign.com
+Verify return code: 0 (ok)
+    Verify return code: 0 (ok)
+subject=CN=assets.mattsdesign.com
+issuer=C=US, O=Let's Encrypt, CN=YR2
+notBefore=Dec 10 12:32:04 2026 GMT
+notAfter=Mar 10 12:32:03 2027 GMT
+HTTP/2 200 
