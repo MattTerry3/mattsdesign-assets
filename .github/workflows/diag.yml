@@ -1,0 +1,20 @@
+name: Hydration diagnostic (temporary)
+on:
+  push:
+    branches: [claude/project-thread-ejxfyn]
+    paths: [diag/run.js, .github/workflows/diag.yml]
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node diag/run.js
+      - run: |
+          git add diag/result.md
+          git -c user.name=diag-bot -c user.email=diag-bot@users.noreply.github.com commit -qm "Diagnostic result [skip ci]"
+          git push -q origin HEAD:claude/project-thread-ejxfyn
