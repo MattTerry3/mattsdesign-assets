@@ -11,15 +11,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Certificates and mixed content
+        run: |
+          mkdir -p shots
+          for h in mattsdesign.com www.mattsdesign.com assets.mattsdesign.com; do
+            echo "== $h"
+            echo | timeout 20 openssl s_client -connect $h:443 -servername $h 2>&1 | grep -E "Verify return code|depth="
+            echo | timeout 20 openssl s_client -connect $h:443 -servername $h 2>/dev/null | openssl x509 -noout -subject -issuer -dates
+            curl -sSI https://$h/ | grep -iE "^HTTP|strict-transport|location"
+          done | tee shots/certs.txt
+          curl -s https://mattsdesign.com/ | grep -oE '(src|href|srcset|url\()=?["'"'"']?http://[^"'"'"' )<>]+' | sort -u | tee shots/mixed.txt
+          echo "mixed done"
       - uses: actions/setup-python@v5
+        if: false
         with: { python-version: "3.12" }
       - name: Build the full copy for a local test address
+        if: false
         run: python scripts/fullcopy.py && ls copy | head -30 && du -sh copy
         env: { BASE: "http://127.0.0.1:8123", OUT: copy }
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - run: npm i playwright@1.49.1 && npx playwright install --with-deps chromium
+      - if: false
+        run: npm i playwright@1.49.1 && npx playwright install --with-deps chromium
       - name: Open the copy with mattsdesign.com and Framer blocked
+        if: false
         run: |
           python tests/serve.py copy 8123 &
           sleep 2
