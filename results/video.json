@@ -1,0 +1,92 @@
+[
+ {
+  "name": "desktop",
+  "errors": [],
+  "before": {
+   "src": "https://framerusercontent.com/assets/J60FTpJq1jbuB2R9ezjoavpzSo.mp4",
+   "poster": "https://framerusercontent.com/images/dBYU3fH0hKepE3NJkW4JcXkcJw.jpg?width=1920&height=1080",
+   "controls": true,
+   "muted": true,
+   "paused": true,
+   "t": 0,
+   "ready": 4,
+   "w": 780,
+   "h": 439,
+   "vw": 1920
+  },
+  "after": {
+   "src": "https://framerusercontent.com/assets/J60FTpJq1jbuB2R9ezjoavpzSo.mp4",
+   "poster": "https://framerusercontent.com/images/dBYU3fH0hKepE3NJkW4JcXkcJw.jpg?width=1920&height=1080",
+   "controls": true,
+   "muted": true,
+   "paused": false,
+   "t": 5.9451,
+   "ready": 4,
+   "w": 780,
+   "h": 439,
+   "vw": 1920
+  },
+  "htmlClass": "mt-nav-dark mt-js",
+  "placeholder": 0
+ },
+ {
+  "name": "phone",
+  "errors": [],
+  "before": {
+   "src": "https://framerusercontent.com/assets/J60FTpJq1jbuB2R9ezjoavpzSo.mp4",
+   "poster": "https://framerusercontent.com/images/dBYU3fH0hKepE3NJkW4JcXkcJw.jpg?width=1920&height=1080",
+   "controls": true,
+   "muted": true,
+   "paused": true,
+   "t": 0,
+   "ready": 4,
+   "w": 350,
+   "h": 197,
+   "vw": 1920
+  },
+  "after": {
+   "src": "https://framerusercontent.com/assets/J60FTpJq1jbuB2R9ezjoavpzSo.mp4",
+   "poster": "https://framerusercontent.com/images/dBYU3fH0hKepE3NJkW4JcXkcJw.jpg?width=1920&height=1080",
+   "controls": true,
+   "muted": true,
+   "paused": false,
+   "t": 5.9722,
+   "ready": 4,
+   "w": 350,
+   "h": 197,
+   "vw": 1920
+  },
+  "htmlClass": "mt-js mt-nav-dark-m",
+  "placeholder": 0
+ },
+ {
+  "name": "work_network",
+  "errors": [],
+  "before": {
+   "src": "https://framerusercontent.com/assets/J60FTpJq1jbuB2R9ezjoavpzSo.mp4",
+   "poster": "https://framerusercontent.com/images/dBYU3fH0hKepE3NJkW4JcXkcJw.jpg?width=1920&height=1080",
+   "controls": true,
+   "muted": true,
+   "paused": true,
+   "t": 0,
+   "ready": 4,
+   "w": 780,
+   "h": 439,
+   "vw": 1920
+  },
+  "after": {
+   "src": "https://framerusercontent.com/assets/J60FTpJq1jbuB2R9ezjoavpzSo.mp4",
+   "poster": "https://framerusercontent.com/images/dBYU3fH0hKepE3NJkW4JcXkcJw.jpg?width=1920&height=1080",
+   "controls": true,
+   "muted": true,
+   "paused": false,
+   "t": 5.9366,
+   "ready": 4,
+   "w": 780,
+   "h": 439,
+   "vw": 1920
+  },
+  "htmlClass": "mt-nav-dark mt-mirror mt-js",
+  "placeholder": 0
+ }
+]
