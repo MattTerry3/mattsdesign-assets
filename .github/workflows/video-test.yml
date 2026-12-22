@@ -1,0 +1,23 @@
+name: Check the showcase video plays
+on:
+  push:
+    branches: ["claude/project-thread-eic4le"]
+    paths: ["tests/video.mjs", ".github/workflows/video-test.yml"]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i --no-save --no-package-lock playwright@1.49.1
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1" }
+      - run: node tests/video.mjs
+      - name: Save results to this branch
+        run: |
+          git add results
+          git -c user.name=test-bot -c user.email=test-bot@users.noreply.github.com commit -qm "Video check results"
+          git push -q
