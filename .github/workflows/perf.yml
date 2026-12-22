@@ -1,0 +1,22 @@
+name: Live site performance profile (temporary)
+on:
+  push:
+    branches: [claude/project-thread-eisgul]
+    paths: [perf/run.js, .github/workflows/perf.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node perf/run.js
+      - run: |
+          git add perf/result.md perf/result.json
+          git -c user.name=perf-bot -c user.email=perf-bot@users.noreply.github.com commit -qm "Perf result [skip ci]"
+          git push -q origin HEAD:${GITHUB_REF_NAME}
