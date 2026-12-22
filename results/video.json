@@ -7,27 +7,40 @@
    "poster": "https://framerusercontent.com/images/dBYU3fH0hKepE3NJkW4JcXkcJw.jpg?width=1920&height=1080",
    "controls": true,
    "muted": true,
-   "paused": true,
-   "t": 0,
+   "paused": false,
+   "t": 1.7993,
    "ready": 4,
    "w": 780,
    "h": 439,
    "vw": 1920
   },
+  "autoplayed": true,
   "after": {
    "src": "https://framerusercontent.com/assets/J60FTpJq1jbuB2R9ezjoavpzSo.mp4",
    "poster": "https://framerusercontent.com/images/dBYU3fH0hKepE3NJkW4JcXkcJw.jpg?width=1920&height=1080",
    "controls": true,
    "muted": true,
-   "paused": false,
-   "t": 5.9451,
+   "paused": true,
+   "t": 5.2074,
    "ready": 4,
    "w": 780,
    "h": 439,
    "vw": 1920
   },
+  "caption": 0,
+  "label": "A 27 second silent tour of YourArtist: joining in a tap, seeing shows, new songs and merch near you, and hearing news and tickets straight from the artist.",
   "htmlClass": "mt-nav-dark mt-js",
-  "placeholder": 0
+  "placeholder": 0,
+  "buttons": [
+   {
+    "text": "See all projects",
+    "bg": "rgb(113, 88, 226)"
+   },
+   {
+    "text": "Get in touch",
+    "bg": "rgba(0, 0, 0, 0)"
+   }
+  ]
  },
  {
   "name": "phone",
@@ -37,30 +50,86 @@
    "poster": "https://framerusercontent.com/images/dBYU3fH0hKepE3NJkW4JcXkcJw.jpg?width=1920&height=1080",
    "controls": true,
    "muted": true,
-   "paused": true,
-   "t": 0,
+   "paused": false,
+   "t": 1.9344,
    "ready": 4,
    "w": 350,
    "h": 197,
    "vw": 1920
   },
+  "autoplayed": true,
   "after": {
    "src": "https://framerusercontent.com/assets/J60FTpJq1jbuB2R9ezjoavpzSo.mp4",
    "poster": "https://framerusercontent.com/images/dBYU3fH0hKepE3NJkW4JcXkcJw.jpg?width=1920&height=1080",
    "controls": true,
    "muted": true,
-   "paused": false,
-   "t": 5.9722,
+   "paused": true,
+   "t": 5.208,
    "ready": 4,
    "w": 350,
    "h": 197,
    "vw": 1920
   },
+  "caption": 0,
+  "label": "A 27 second silent tour of YourArtist: joining in a tap, seeing shows, new songs and merch near you, and hearing news and tickets straight from the artist.",
   "htmlClass": "mt-js mt-nav-dark-m",
-  "placeholder": 0
+  "placeholder": 0,
+  "buttons": [
+   {
+    "text": "See all projects",
+    "bg": "rgb(113, 88, 226)"
+   },
+   {
+    "text": "Get in touch",
+    "bg": "rgba(0, 0, 0, 0)"
+   }
+  ]
  },
  {
   "name": "work_network",
+  "errors": [],
+  "before": {
+   "src": "https://framerusercontent.com/assets/J60FTpJq1jbuB2R9ezjoavpzSo.mp4",
+   "poster": "https://framerusercontent.com/images/dBYU3fH0hKepE3NJkW4JcXkcJw.jpg?width=1920&height=1080",
+   "controls": true,
+   "muted": true,
+   "paused": false,
+   "t": 1.9605,
+   "ready": 4,
+   "w": 780,
+   "h": 439,
+   "vw": 1920
+  },
+  "autoplayed": true,
+  "after": {
+   "src": "https://framerusercontent.com/assets/J60FTpJq1jbuB2R9ezjoavpzSo.mp4",
+   "poster": "https://framerusercontent.com/images/dBYU3fH0hKepE3NJkW4JcXkcJw.jpg?width=1920&height=1080",
+   "controls": true,
+   "muted": true,
+   "paused": true,
+   "t": 5.4553,
+   "ready": 4,
+   "w": 780,
+   "h": 439,
+   "vw": 1920
+  },
+  "caption": 0,
+  "label": "A 27 second silent tour of YourArtist: joining in a tap, seeing shows, new songs and merch near you, and hearing news and tickets straight from the artist.",
+  "htmlClass": "mt-mirror mt-nav-dark mt-js",
+  "placeholder": 0,
+  "buttons": [
+   {
+    "text": "See all projects",
+    "bg": "rgb(113, 88, 226)"
+   },
+   {
+    "text": "Get in touch",
+    "bg": "rgba(0, 0, 0, 0)"
+   }
+  ]
+ },
+ {
+  "name": "reduced_motion",
   "errors": [],
   "before": {
    "src": "https://framerusercontent.com/assets/J60FTpJq1jbuB2R9ezjoavpzSo.mp4",
@@ -74,19 +143,32 @@
    "h": 439,
    "vw": 1920
   },
+  "autoplayed": false,
   "after": {
    "src": "https://framerusercontent.com/assets/J60FTpJq1jbuB2R9ezjoavpzSo.mp4",
    "poster": "https://framerusercontent.com/images/dBYU3fH0hKepE3NJkW4JcXkcJw.jpg?width=1920&height=1080",
    "controls": true,
    "muted": true,
    "paused": false,
-   "t": 5.9366,
+   "t": 1.4882,
    "ready": 4,
    "w": 780,
    "h": 439,
    "vw": 1920
   },
-  "htmlClass": "mt-nav-dark mt-mirror mt-js",
-  "placeholder": 0
+  "caption": 0,
+  "label": "A 27 second silent tour of YourArtist: joining in a tap, seeing shows, new songs and merch near you, and hearing news and tickets straight from the artist.",
+  "htmlClass": "mt-nav-dark mt-js",
+  "placeholder": 0,
+  "buttons": [
+   {
+    "text": "See all projects",
+    "bg": "rgb(113, 88, 226)"
+   },
+   {
+    "text": "Get in touch",
+    "bg": "rgba(0, 0, 0, 0)"
+   }
+  ]
  }
 ]
